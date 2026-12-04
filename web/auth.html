@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to Alice</title>
+<meta name="description" content="Sign in to Alice with your email and password.">
+<link rel="icon" type="image/png" href="/brand/alice-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* Theme: light or dark, remembered between visits. */
+(function(){
+  var root = document.documentElement, KEY = "alice_theme";
+  function apply(t, save){
+    t = t === "light" ? "light" : "dark"; root.dataset.theme = t;
+    if (save) { try { localStorage.setItem(KEY, t); } catch(e){} }
+    document.querySelectorAll("img[data-logo-dark]").forEach(function(img){
+      var src = img.getAttribute(t === "light" ? "data-logo-light" : "data-logo-dark");
+      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+    });
+    document.querySelectorAll("[data-act=theme]").forEach(function(b){
+      b.setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+      b.setAttribute("title", t === "light" ? "Dark mode" : "Light mode");
+    });
+  }
+  var saved = "dark"; try { saved = localStorage.getItem(KEY) || "dark"; } catch(e){}
+  apply(saved);
+  document.addEventListener("DOMContentLoaded", function(){ apply(root.dataset.theme); });
+  document.addEventListener("click", function(e){ if (e.target.closest("[data-act=theme]")) apply(root.dataset.theme === "light" ? "dark" : "light", true); });
+})();
+</script>
+<style>
+:root{
+  /* black + red: every colour on this page comes from here */
+  --brand:#ff1a1a;--brand-hi:#ff4d4d;--ink:#f2ecec;--soft:rgba(255,26,26,.14);--line-b:rgba(255,26,26,.38);--deep:#ff6b6b;
+  --on-accent:#0b0505;--grad:linear-gradient(135deg,#ff1a1a,#8b0000);--grad-hot:linear-gradient(135deg,#ff4d4d,#a30000);
+  --frame:#050505;--frame-2:#140808;--frame-text:#f5f0f0;--frame-dim:#b8a9a9;
+  --bg:#0a0707;--panel:#140808;--panel-2:#170a0a;--panel-3:#1a0a0a;--field:#0d0808;
+  --muted:#160a0a;--line:rgba(255,26,26,.16);--line-2:rgba(255,26,26,.30);--text:#f2ecec;--dim:#b9aaaa;--faint:#8e7e7e;--bad:#ff4d4d;--bad-soft:rgba(255,26,26,.16);
+  --glow:0 0 12px rgba(255,26,26,.6);--glow-soft:0 0 18px rgba(255,26,26,.28);--glow-strong:0 0 26px rgba(255,26,26,.75),0 0 60px rgba(255,26,26,.28);
+  --r-lg:16px;--r:12px;--r-sm:8px;color-scheme:dark}
+:root[data-theme=light]{
+  /* light page, dark hero: the red and the layout stay the same */
+  --brand:#e00000;--brand-hi:#ff2a2a;--deep:#b00000;--soft:rgba(224,0,0,.10);--line-b:rgba(224,0,0,.28);
+  --on-accent:#fff;--grad:linear-gradient(135deg,#e00000,#8b0000);--grad-hot:linear-gradient(135deg,#ff2a2a,#b00000);
+  --frame:#120808;--frame-2:#1c0c0c;--frame-text:#f5f0f0;--frame-dim:#c4a9a9;
+  --bg:#fffafa;--panel:#fff;--panel-2:#fff1f1;--panel-3:#ffe7e7;--field:#fffafa;
+  --muted:#fff0f0;--line:rgba(224,0,0,.16);--line-2:rgba(224,0,0,.28);--text:#2a1717;--ink:#1b0c0c;--dim:#6f5a5a;--faint:#9a8484;
+  --bad:#d81b1b;--bad-soft:rgba(224,0,0,.10);
+  --glow:0 0 12px rgba(224,0,0,.35);--glow-soft:0 0 18px rgba(224,0,0,.18);--glow-strong:0 0 22px rgba(224,0,0,.45),0 0 52px rgba(224,0,0,.16);
+  color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Geist","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Sora","Geist",system-ui,sans-serif;letter-spacing:-.02em}
+h1,h2,h3,p{margin:0}
+.theme-float{position:fixed;top:18px;right:20px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.theme-float svg{width:18px;height:18px}
+.theme-float .i-sun{display:none}.theme-float .i-moon{display:block}
+:root[data-theme=light] .theme-float .i-sun{display:block}
+:root[data-theme=light] .theme-float .i-moon{display:none}
+a{color:inherit}
+svg{width:18px;height:18px;flex:none;fill:currentColor}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--panel);color:var(--text);
+  font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn:hover{background:var(--panel-3);border-color:var(--brand)}
+.btn.primary{background:var(--grad);border-color:var(--brand);color:#fff;box-shadow:var(--glow)}
+.btn.primary:hover{background:var(--grad-hot);border-color:var(--brand-hi);box-shadow:var(--glow-strong)}
+.btn.dark{background:var(--panel-3);border-color:var(--line-2);color:var(--text)}.btn.dark:hover{background:var(--panel-2);border-color:var(--brand)}
+.btn.sm{height:38px;padding:0 14px;font-size:14px}
+.btn.lg{height:52px;padding:0 26px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--frame)}
+.side{color:var(--frame-text);padding:40px 48px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
+.side img{height:38px}
+.side h1{font-size:clamp(30px,3.2vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:700;color:#fff;max-width:440px}
+.side h1 em{font-style:normal;color:var(--brand)}
+.side ul{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:14px;color:var(--frame-dim);font-size:16px}
+.side li{display:flex;gap:12px;align-items:flex-start}.side li svg{color:var(--brand);margin-top:3px}
+.side small{color:var(--frame-dim);font-size:13px}
+.main{background:var(--panel);margin:8px 8px 8px 0;border-radius:var(--r-lg);display:grid;place-items:center;padding:32px 20px}
+.card{width:100%;max-width:400px}
+.card h2{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.card>p{color:var(--dim);margin:8px 0 26px}
+form{display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:600;color:var(--dim)}
+input{height:46px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--field);font:inherit;color:var(--text);outline:none;transition:border-color .15s ease,background-color .15s ease}
+input:hover{border-color:var(--line-2)}input:focus{border-color:var(--brand);background:var(--field);box-shadow:var(--glow)}
+input:focus-visible{outline:none}
+input::placeholder{color:var(--faint)}
+.tabs{display:flex;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:4px;margin:0 0 20px}
+.tab{flex:1;height:38px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--panel-3);color:var(--text);box-shadow:var(--glow-soft)}
+.otp{display:flex;gap:8px;justify-content:space-between}
+.otp input{width:100%;min-width:0;height:54px;padding:0;text-align:center;font:700 22px/1 "Sora",ui-monospace,Consolas,monospace;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--field);color:var(--text);outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.otp input:focus{border-color:var(--brand);box-shadow:var(--glow)}
+.otp input.filled{border-color:var(--line-b);background:var(--panel-2)}
+.ok{display:none;background:var(--soft);border:1px solid var(--line-b);color:var(--text);padding:11px 14px;border-radius:var(--r);font-size:14px;font-weight:500}
+.ok.on{display:block}
+#otp .btn.sm{margin-top:12px}
+#devbox b{font:700 20px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.2em}
+.btn{width:100%;height:48px}
+.or{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:13px;margin:20px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{display:none;background:var(--bad-soft);color:var(--bad);padding:11px 14px;border-radius:var(--r);font-size:14px;font-weight:500}
+.note{background:var(--soft);border:1px solid var(--line-b);color:var(--text);padding:13px 15px;border-radius:var(--r);font-size:14px;line-height:1.55;margin:0 0 16px}
+#sent .btn{margin-top:2px}
+#sent .swap{margin-top:16px}
+.err.on{display:block}
+.swap{margin-top:22px;text-align:center;color:var(--dim);font-size:15px}
+.swap a{color:var(--deep);font-weight:600;text-decoration:none}.swap a:hover{text-decoration:underline}
+.hint{font-size:13px;color:var(--faint);font-weight:400}
+.pwrow{display:flex;justify-content:space-between;align-items:baseline}
+.pwbox{position:relative;display:block}
+.pwbox input{width:100%;padding-right:48px}
+.pwbox button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--faint);display:grid;place-items:center;cursor:pointer;transition:color .15s ease,background-color .15s ease}
+.pwbox button:hover{color:var(--text);background:var(--muted, #F7F4F1)}
+.pwbox button svg{width:18px;height:18px;fill:currentColor}
+.pwbox button[aria-pressed=true]{color:var(--deep)}
+.pwrow a{font-size:13px;font-weight:600;color:var(--deep);text-decoration:none}.pwrow a:hover{text-decoration:underline}
+.legal{margin-top:14px;font-size:12px;color:var(--faint);text-align:center;line-height:1.5}
+.legal a{color:var(--dim)}
+.g{width:20px;height:20px}
+.mobile-logo{display:none}
+@media (max-width:860px){body{grid-template-columns:1fr;background:var(--bg)}.side{display:none}.main{margin:0;border-radius:0;min-height:100vh;align-content:center}.mobile-logo{display:block;height:34px;margin-bottom:28px}}
+</style>
+</head>
+<body>
+<button class="theme-float" data-act="theme" aria-label="Switch to light mode" title="Light mode"><svg class="i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 72a56 56 0 1 0 56 56 56 56 0 0 0-56-56Zm0 96a40 40 0 1 1 40-40 40 40 0 0 1-40 40Zm0-128a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8Zm0 152a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8ZM56 120a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8Zm152 0a8 8 0 0 1-8 8h-8a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8ZM69.66 69.66a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm132 132a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm0-132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Zm-132 132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Z"/></svg><svg class="i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54 142.23a8 8 0 0 0-8-2 88.08 88.08 0 0 1-109.8-109.8 8 8 0 0 0-10-10 104.11 104.11 0 1 0 132 132 8 8 0 0 0-4.2-10.2Z"/></svg></button>
+<aside class="side">
+  <a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png" alt="Alice"></a>
+  <div>
+    <h1>Clips from every stream, <em>without watching all of it.</em></h1>
+    <ul>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Records live streams and clips them as they happen</span></li>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Vertical shorts with word-by-word captions and a hook</span></li>
+      <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source: runs on your own AI key</span></li>
+    </ul>
+  </div>
+  <small>© <span id="year"></span> Alice · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></small>
+</aside>
+<main class="main"><div class="card">
+  <a href="/"><img class="mobile-logo" src="/brand/alice-logo-dark.png" data-logo-dark="/brand/alice-logo-dark.png" data-logo-light="/brand/alice-logo.png" alt="Alice"></a>
+  <h2 id="h">Sign in to Alice</h2><p id="p">Welcome back. Use your email and password.</p>
+
+  <a class="btn" id="google" href="/auth/google/start" hidden>
+    <svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.6 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+    <span id="gtext">Continue with Google</span></a>
+  <div class="or" id="or" hidden>or use your email</div>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Sign in or create an account">
+    <button class="tab on" id="tabin" type="button" role="tab" aria-selected="true">Sign in</button>
+    <button class="tab" id="tabup" type="button" role="tab" aria-selected="false">Create account</button>
+  </div>
+
+  <div class="err" id="err" role="alert"></div>
+  <div class="ok" id="okmsg" role="status"></div>
+
+  <form id="fin" novalidate>
+    <label>Email<input id="in_email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+    <label><span class="pwrow">Password<a href="#" id="forgotlink">Forgot password?</a></span>
+      <span class="pwbox"><input id="in_pw" type="password" autocomplete="current-password" placeholder="Your password" required><button type="button" id="in_eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></button></span></label>
+    <button class="btn primary" id="in_go" type="submit">Sign in</button>
+  </form>
+
+  <form id="fup" novalidate hidden>
+    <label>Name <span class="hint" style="display:inline;font-weight:400">(optional)</span><input id="up_name" autocomplete="name" placeholder="What should we call you?" maxlength="80"></label>
+    <label>Email<input id="up_email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+    <label>Password<span class="pwbox"><input id="up_pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" id="up_eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></button></span><span class="hint">At least 8 characters.</span></label>
+    <button class="btn primary" id="up_go" type="submit">Create account</button>
+  </form>
+
+  <form id="ffo" novalidate hidden>
+    <label>Email<input id="fo_email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+    <button class="btn primary" id="fo_go" type="submit">Send a reset code</button>
+    <p class="swap"><a href="#" id="backin">Back to sign in</a></p>
+  </form>
+
+  <p class="legal" id="legal">By continuing you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+
+  <div id="otp" hidden>
+    <p class="note" id="otpmsg" role="status"></p>
+    <form id="fotp" novalidate>
+      <label>6-digit code</label>
+      <div class="otp" id="otpbox" role="group" aria-label="Six-digit code"></div>
+      <button class="btn primary" id="otp_go" type="submit">Verify and continue</button>
+    </form>
+    <button class="btn sm" id="resend" type="button" style="width:100%;margin-top:12px">Send a new code</button>
+    <p class="swap"><a href="#" id="otheracct">Use a different email</a></p>
+    <div class="note" id="devbox" hidden></div>
+  </div>
+
+  <form id="fnew" novalidate hidden>
+    <p class="note" id="newmsg" role="status">Your code is confirmed. Choose a new password.</p>
+    <label>New password<span class="pwbox"><input id="new_pw" type="password" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" id="new_eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg></button></span><span class="hint">At least 8 characters.</span></label>
+    <label>Repeat password<input id="new_pw2" type="password" autocomplete="new-password" placeholder="Type it again" required></label>
+    <button class="btn primary" id="new_go" type="submit">Set password and sign in</button>
+  </form>
+</div></main>
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const next = q.get("next");
+const dest = next && /^\/(?![\/\\])[^\\\t\r\n]*$/.test(next) ? next : "/app";
+let mode = "signin", lastEmail = "", otpPurpose = "signup", ticket = "", hasGoogle = false, timer = null;
+
+const err = m => { $("okmsg").classList.remove("on"); $("err").textContent = m; $("err").classList.add("on"); };
+const ok = m => { $("err").classList.remove("on"); $("okmsg").textContent = m; $("okmsg").classList.add("on"); };
+const clear = () => { $("err").classList.remove("on"); $("okmsg").classList.remove("on"); };
+const busy = (btn, on, text) => { btn.disabled = on; if (text) btn.textContent = text; };
+
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(typeof d.detail === "string" ? d.detail : "Something went wrong. Try again.");
+    e.data = d; e.status = r.status; throw e;
+  }
+  return d;
+}
+
+for (const [id, btn] of [["in_pw","in_eye"],["up_pw","up_eye"],["new_pw","new_eye"]]) {
+  $(btn).addEventListener("click", () => {
+    const p = $(id), on = p.type === "password";
+    p.type = on ? "text" : "password";
+    $(btn).setAttribute("aria-pressed", String(on));
+    $(btn).setAttribute("aria-label", on ? "Hide password" : "Show password");
+    p.focus();
+  });
+}
+
+/* Six boxes, but one code: typing moves on, Backspace moves back, and a pasted code fills them all. */
+const boxes = [];
+for (let i = 0; i < 6; i++) {
+  const b = document.createElement("input");
+  b.inputMode = "numeric";
+  b.autocomplete = i === 0 ? "one-time-code" : "off";
+  b.maxLength = 1;
+  b.setAttribute("aria-label", `Digit ${i + 1} of 6`);
+  b.addEventListener("input", () => {
+    b.value = b.value.replace(/\D/g, "").slice(-1);
+    b.classList.toggle("filled", !!b.value);
+    if (b.value && i < 5) boxes[i + 1].focus();
+  });
+  b.addEventListener("keydown", e => {
+    if (e.key === "Backspace" && !b.value && i > 0) {
+      boxes[i - 1].focus(); boxes[i - 1].value = ""; boxes[i - 1].classList.remove("filled");
+    }
+    if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
+    if (e.key === "ArrowRight" && i < 5) boxes[i + 1].focus();
+  });
+  b.addEventListener("paste", e => {
+    e.preventDefault();
+    fillOtp((e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6));
+  });
+  boxes.push(b); $("otpbox").append(b);
+}
+function fillOtp(code) {
+  const d = String(code || "").replace(/\D/g, "").slice(0, 6);
+  boxes.forEach((b, i) => { b.value = d[i] || ""; b.classList.toggle("filled", !!b.value); });
+  if (d.length < 6) boxes[Math.min(d.length, 5)].focus(); else $("otp_go").focus();
+}
+const otpValue = () => boxes.map(b => b.value).join("");
+
+function showDevCode(code) {
+  const box = $("devbox");
+  box.textContent = "";
+  if (!code) { box.hidden = true; return; }
+  const line = document.createElement("div");
+  line.append("Your code: ");
+  const b = document.createElement("b");
+  b.textContent = code;
+  line.append(b);
+  box.append(line);
+  box.hidden = false;
+  fillOtp(code);
+}
+
+function startTimer(sec) {
+  clearInterval(timer);
+  let left = Math.max(0, Number(sec) || 0);
+  const tick = () => {
+    if (left > 0) { $("resend").disabled = true; $("resend").textContent = `Send a new code in ${left}s`; left--; }
+    else { $("resend").disabled = false; $("resend").textContent = "Send a new code"; clearInterval(timer); }
+  };
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+function hideAll() {
+  for (const id of ["fin","fup","ffo","otp","fnew"]) $(id).hidden = true;
+  $("tabs").hidden = true; $("legal").hidden = true; $("google").hidden = true; $("or").hidden = true;
+  clear();
+}
+
+function setMode(m) {
+  mode = m;
+  clearInterval(timer);
+  for (const id of ["fin","fup","ffo","otp","fnew"]) $(id).hidden = true;
+  $("tabs").hidden = false; $("legal").hidden = false;
+  $("tabin").classList.toggle("on", m === "signin");
+  $("tabup").classList.toggle("on", m === "signup");
+  $("tabin").setAttribute("aria-selected", String(m === "signin"));
+  $("tabup").setAttribute("aria-selected", String(m === "signup"));
+  $("fin").hidden = m !== "signin";
+  $("fup").hidden = m !== "signup";
+  $("ffo").hidden = m !== "forgot";
+  if (hasGoogle && m !== "forgot") { $("google").hidden = false; $("or").hidden = false; }
+  $("h").textContent = m === "signup" ? "Create your account" : m === "forgot" ? "Reset your password" : "Sign in to Alice";
+  $("p").textContent = m === "signup" ? "We email a 6-digit code to confirm your address."
+    : m === "forgot" ? "We email a code so you can choose a new password."
+    : "Welcome back. Use your email and password.";
+  $("gtext").textContent = m === "signup" ? "Sign up with Google" : "Continue with Google";
+  clear();
+  (m === "signup" ? $("up_email") : m === "forgot" ? $("fo_email") : $("in_email")).focus();
+}
+
+/* No session exists until the code is entered. Saying "check your email" when this copy of Alice has no mail
+   service would be a lie, so that case shows the code instead. On a real site the server never sends it. */
+function showOtp(email, purpose, d) {
+  lastEmail = email; otpPurpose = purpose;
+  hideAll();
+  fillOtp("");                       // never leave digits from an earlier code in the boxes
+  $("otp").hidden = false;
+  $("h").textContent = purpose === "reset" ? "Check your email" : "Confirm your email";
+  $("p").textContent = "We sent a code to " + email + ".";
+  $("otpmsg").textContent = d && d.mail_ready
+    ? "Enter the 6-digit code from the email. It lasts 10 minutes and works once."
+    : "Email is not connected on this copy of Alice, so the code is shown below instead of being sent.";
+  showDevCode(d && d.code);
+  startTimer((d && d.resend_in) || 60);
+  $("otp_go").disabled = false;
+  $("otp_go").textContent = "Verify and continue";
+  if (!(d && d.code)) boxes[0].focus();
+}
+
+function showNew() {
+  hideAll();
+  $("fnew").hidden = false;
+  $("h").textContent = "Choose a new password";
+  $("p").textContent = "You'll be signed in after this. Every other device is signed out.";
+  $("new_pw").focus();
+}
+
+$("tabin").addEventListener("click", () => setMode("signin"));
+$("tabup").addEventListener("click", () => setMode("signup"));
+$("forgotlink").addEventListener("click", e => { e.preventDefault(); setMode("forgot"); });
+$("backin").addEventListener("click", e => { e.preventDefault(); setMode("signin"); });
+$("otheracct").addEventListener("click", e => { e.preventDefault(); setMode(otpPurpose === "reset" ? "forgot" : "signin"); });
+
+$("fin").addEventListener("submit", async e => {
+  e.preventDefault(); clear();
+  const email = $("in_email").value.trim(), password = $("in_pw").value;
+  if (!email || !password) return err("Enter your email and password.");
+  busy($("in_go"), true, "Signing in…");
+  try {
+    await post("/api/auth/login", {email, password});
+    location.href = dest;
+  } catch (ex) {
+    if (ex.status === 403 && ex.data && ex.data.verify_required) {
+      showOtp(email, "signup", {mail_ready: !!ex.data.mail_ready});
+      ok("This address still needs its code. Ask for a new one below.");
+    } else err(ex.message);
+  } finally { busy($("in_go"), false, "Sign in"); }
+});
+
+$("fup").addEventListener("submit", async e => {
+  e.preventDefault(); clear();
+  const email = $("up_email").value.trim(), password = $("up_pw").value, name = $("up_name").value.trim();
+  if (!email) return err("Enter your email address.");
+  if (password.length < 8) return err("Use a password of at least 8 characters.");
+  busy($("up_go"), true, "Creating…");
+  try {
+    const d = await post("/api/auth/signup", {email, password, name});
+    if (d.verify_required) showOtp(email, "signup", d); else location.href = dest;
+  } catch (ex) { err(ex.message); }
+  finally { busy($("up_go"), false, "Create account"); }
+});
+
+$("ffo").addEventListener("submit", async e => {
+  e.preventDefault(); clear();
+  const email = $("fo_email").value.trim();
+  if (!email) return err("Enter your email address.");
+  busy($("fo_go"), true, "Sending…");
+  try {
+    const d = await post("/api/auth/forgot", {email});
+    showOtp(email, "reset", d);
+    ok("If this email is registered, a code has been sent.");
+  } catch (ex) { err(ex.message); }
+  finally { busy($("fo_go"), false, "Send a reset code"); }
+});
+
+$("fotp").addEventListener("submit", async e => {
+  e.preventDefault(); clear();
+  const code = otpValue();
+  if (code.length !== 6) return err("Enter all six digits.");
+  busy($("otp_go"), true, "Checking…");
+  try {
+    if (otpPurpose === "reset") {
+      const d = await post("/api/auth/verify-reset", {email: lastEmail, code});
+      ticket = d.ticket || "";
+      if (!ticket) throw new Error("That code has expired. Ask for a new one.");
+      showNew();
+    } else {
+      await post("/api/auth/verify-otp", {email: lastEmail, code});
+      location.href = dest;
+    }
+  } catch (ex) { err(ex.message); }
+  finally { busy($("otp_go"), false, "Verify and continue"); }
+});
+
+$("resend").addEventListener("click", async () => {
+  clear();
+  busy($("resend"), true, "Sending…");
+  try {
+    const d = await post("/api/auth/resend-otp", {email: lastEmail, purpose: otpPurpose});
+    if (d.code) showDevCode(d.code);
+    startTimer(d.resend_in || 60);
+    ok(d.mail_ready ? "A new code is on its way." : "Email isn't connected, so the code is shown below.");
+  } catch (ex) { err(ex.message); startTimer(60); }
+});
+
+$("fnew").addEventListener("submit", async e => {
+  e.preventDefault(); clear();
+  const a = $("new_pw").value, b = $("new_pw2").value;
+  if (a.length < 8) return err("Use a password of at least 8 characters.");
+  if (a !== b) return err("The two passwords don't match.");
+  busy($("new_go"), true, "Saving…");
+  try {
+    await post("/api/auth/reset", {token: ticket, password: a});
+    location.href = dest;
+  } catch (ex) { err(ex.message); }
+  finally { busy($("new_go"), false, "Set password and sign in"); }
+});
+
+$("google").href = "/auth/google/start?next=" + encodeURIComponent(dest);
+fetch("/api/public").then(r => r.json()).then(p => {
+  hasGoogle = !!p.google;
+  if (hasGoogle && mode !== "forgot") { $("google").hidden = false; $("or").hidden = false; }
+}).catch(() => {});
+
+if (q.get("error") === "google") err("Google sign-in didn't finish. Try again, or use your email.");
+if (q.get("verify_error")) err(q.get("verify_error"));
+setMode(q.get("mode") === "forgot" ? "forgot" : q.get("mode") === "signup" ? "signup" : "signin");
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alice — clip studio</title>
+<link rel="icon" type="image/png" href="/brand/alice-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600;700&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=Lobster&family=Manrope:wght@500;700&family=Monoton&family=Outfit:wght@400;700&family=Permanent+Marker&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;600;800&family=Righteous&family=Rubik+Mono+One&family=Sora:wght@600;800&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================ Alice design tokens
+   Four themes, all driven by the same variables. The editor chrome never affects
+   the exported video: the canvas draws its own colours. */
+:root{
+  --font-ui:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-display:"Fraunces",Georgia,serif;
+  --r:10px;
+  /* red glow shared by every theme below */
+  --glow:0 0 12px rgba(255,26,26,.55);
+  --glow-strong:0 0 26px rgba(255,26,26,.7),0 0 60px rgba(255,26,26,.25);
+}
+[data-theme="ink"]{
+  --bg:#050505;--panel:#130707;--panel-2:#1a0a0a;--panel-3:#240d0d;
+  --line:#2b1111;--line-2:#3d1717;--text:#f7f0f0;--dim:#b9a3a3;--faint:#8d7474;
+  --accent:#ff1a1a;--accent-2:#ff6b6b;--gold:#ffc46b;--accent-ink:#0b0505;
+  --shadow:0 30px 80px -30px rgba(0,0,0,.85);--stagebg:#0b0505;
+  color-scheme:dark;
+}
+[data-theme="paper"]{
+  --bg:#f2ecea;--panel:#fbf6f4;--panel-2:#f4eae8;--panel-3:#ecdfdc;
+  --line:#dccbc8;--line-2:#c9b3af;--text:#231417;--dim:#6f5b5e;--faint:#9a8487;
+  --accent:#d31616;--accent-2:#8b0000;--gold:#b7791f;--accent-ink:#fff7f7;
+  --shadow:0 30px 70px -40px rgba(80,20,20,.35);--stagebg:#e9dcd9;
+  color-scheme:light;
+}
+[data-theme="neon"]{
+  --bg:#050000;--panel:#0f0303;--panel-2:#170505;--panel-3:#220808;
+  --line:#3a0e0e;--line-2:#551414;--text:#fff0f0;--dim:#c99a9a;--faint:#8f6a6a;
+  --accent:#ff0033;--accent-2:#ff8a5c;--gold:#ffe66d;--accent-ink:#120000;
+  --shadow:0 0 90px -30px rgba(255,0,51,.35);--stagebg:#050000;
+  color-scheme:dark;
+}
+[data-theme="sunset"]{
+  --bg:#120404;--panel:#1c0707;--panel-2:#260b0b;--panel-3:#331010;
+  --line:#451717;--line-2:#5c2020;--text:#fff0ec;--dim:#c49a94;--faint:#8d6a66;
+  --accent:#ff3b1f;--accent-2:#ffb703;--gold:#ffe2a8;--accent-ink:#1a0503;
+  --shadow:0 30px 80px -30px rgba(30,4,4,.8);--stagebg:#180606;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-ui);overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent);color:var(--accent-ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:3px solid var(--panel)}
+
+/* ============================================================ shell + top bar */
+.shell{display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:18px;padding:0 18px;height:60px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);flex:none}
+.mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:900 21px/1 var(--font-display);transform:rotate(-4deg);box-shadow:0 0 0 1px var(--line-2) inset}
+.brandimg{width:36px;height:36px;flex:none;display:block;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,26,26,.35))}
+.brand b{font:600 20px/1 var(--font-display);letter-spacing:-.01em}
+.brand small{display:block;font:500 9px/1 var(--font-ui);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.proj{display:flex;align-items:center;gap:8px;margin-left:4px;min-width:0}
+.proj label{font:500 9px/1 var(--font-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.proj input{width:190px;min-width:80px;background:transparent;border:0;border-bottom:1px solid var(--line-2);border-radius:0;padding:5px 2px;font-weight:600;color:var(--text)}
+.proj input:focus{outline:0;border-color:var(--accent)}
+.tspacer{flex:1}
+.themes{display:flex;gap:4px;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:99px}
+.theme{width:28px;height:28px;border-radius:50%;border:1px solid transparent;background:transparent;cursor:pointer;display:grid;place-items:center}
+.theme i{width:15px;height:15px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+.theme[aria-pressed="true"]{border-color:var(--accent);background:var(--panel-3)}
+.theme:hover{border-color:var(--line-2)}
+.tops{display:flex;gap:8px;align-items:center;flex:none}
+
+/* ============================================================ buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 12px;border-radius:8px;
+  border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-weight:500;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s,transform .1s;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--panel-3)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;border-color:var(--line);color:var(--dim)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#8b0000);border-color:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:var(--glow)}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.07);box-shadow:var(--glow-strong)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.btn.ghost:hover{background:var(--panel-2);color:var(--text);border-color:var(--line-2)}
+.btn.sm{height:28px;padding:0 9px;font-size:12px}
+.btn.icon{width:34px;padding:0}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================ layout */
+.grid{flex:1;display:grid;grid-template-columns:308px minmax(0,1fr) 344px;min-height:0}
+.rail{background:var(--panel);overflow-y:auto;padding:4px 16px 40px;scrollbar-gutter:stable}
+.rail.left{border-right:1px solid var(--line)}
+.rail.right{border-left:1px solid var(--line)}
+.sec{padding:16px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h2{display:flex;align-items:center;gap:8px;font:600 9px/1 var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.sec h2 i{font:600 9px/1 var(--font-ui);letter-spacing:.06em;color:var(--accent);font-style:normal;padding:3px 5px;border:1px solid var(--line-2);border-radius:4px}
+.hint{font-size:11.5px;line-height:1.45;color:var(--faint);margin-top:8px}
+
+/* ============================================================ fields */
+.F{display:grid;gap:5px}
+.F>span,.F>label{font:500 9.5px/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:var(--text);min-height:33px;transition:border-color .15s,background .15s}
+input[type=number]{font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:62px;line-height:1.4}
+input:hover,select:hover,textarea:hover{border-color:var(--line-2)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);background:var(--panel-3)}
+input[type=color]{width:100%;height:33px;padding:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line-2);border:1px solid var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line-2);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-shadow:var(--glow);transition:box-shadow .15s}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-shadow:var(--glow)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--glow-strong)}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:focus-visible::-moz-range-thumb{box-shadow:var(--glow-strong)}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+input[type=file]{max-width:100%;font-size:12px;color:var(--dim)}
+input[type=file]::file-selector-button{font:500 11.5px/1 var(--font-ui);letter-spacing:.04em;margin-right:8px;padding:7px 11px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--accent-2);cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+input[type=file]::file-selector-button:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:var(--glow)}
+output{font:500 11px/1 var(--font-ui);color:var(--dim);font-variant-numeric:tabular-nums}
+.rowline{display:flex;align-items:center;gap:8px}
+.rowline output{margin-left:auto}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.sw span{font-size:12px;color:var(--text)}
+.sw input{appearance:none;-webkit-appearance:none;width:38px;height:21px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line-2);position:relative;cursor:pointer;flex:none;transition:background .18s,border-color .18s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--dim);transition:transform .18s,background .18s}
+.sw input:checked{background:var(--accent);border-color:var(--accent)}
+.sw input:checked::after{transform:translateX(17px);background:var(--accent-ink)}
+.sw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:2px;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px}
+.seg button{flex:1;height:26px;border:0;border-radius:5px;background:transparent;color:var(--dim);font-size:11.5px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--text);background:var(--panel-3)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+
+/* ============================================================ media drop */
+.drop{display:grid;place-items:center;gap:6px;padding:20px 12px;border:1px dashed var(--line-2);border-radius:var(--r);background:var(--panel-2);text-align:center;cursor:pointer;transition:border-color .16s,background .16s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--panel-3)}
+.drop b{font-weight:600;font-size:13px}
+.drop small{color:var(--faint);font-size:11px}
+.drop svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mediainfo{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--dim);min-height:18px}
+.mediainfo b{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mediainfo .dot{width:5px;height:5px;border-radius:50%;background:var(--accent-2);flex:none}
+
+/* ============================================================ trim + thumbnails */
+.thumbs{position:relative;display:flex;height:46px;border-radius:7px;overflow:hidden;background:var(--panel-2);border:1px solid var(--line);margin-bottom:10px}
+.thumbs canvas{width:12.5%;height:100%;object-fit:cover;display:block;opacity:.85}
+.thumbs.blank::after{content:"Thumbnails appear when a video is loaded";position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;color:var(--faint)}
+.track{position:relative;height:22px;margin:2px 0 6px}
+.track input{position:absolute;inset:0;width:100%;margin:0;pointer-events:none;background:transparent}
+.track input::-webkit-slider-runnable-track{background:transparent;border:0}
+.track input::-moz-range-track{background:transparent;border:0}
+.track input::-webkit-slider-thumb{pointer-events:auto;appearance:none;-webkit-appearance:none;width:14px;height:22px;margin-top:-8px;border-radius:4px;background:var(--accent);border:2px solid var(--panel);cursor:ew-resize}
+.track input::-moz-range-thumb{pointer-events:auto;width:12px;height:20px;border-radius:4px;background:var(--accent);border:2px solid var(--panel);cursor:ew-resize}
+.track .railbar{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:9px;background:var(--panel-3)}
+.track .fillbar{position:absolute;top:9px;height:4px;border-radius:9px;background:var(--accent-2);opacity:.7}
+
+/* ============================================================ stage */
+.stagewrap{display:flex;flex-direction:column;gap:12px;padding:18px;min-width:0;min-height:0;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--panel) 70%,transparent),transparent 70%),var(--stagebg)}
+.stageframe{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+#stage{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:16px;background:#000;box-shadow:var(--shadow),0 0 0 1px var(--line-2);touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.ratio{position:absolute;top:8px;right:12px;font:500 9px/1 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid var(--line);border-radius:99px;padding:6px 9px;backdrop-filter:blur(6px)}
+.transport{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 12px;flex:none}
+.transport .time{font:500 11px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:var(--dim);min-width:96px}
+.transport input[type=range]{flex:1}
+.transport .vol{display:flex;align-items:center;gap:6px;width:120px}
+.transport .vol svg{width:15px;height:15px;stroke:var(--dim);fill:none;stroke-width:1.8}
+#expResult{font-size:11.5px;color:var(--dim);min-height:16px}
+#expResult a{color:var(--accent-2)}
+
+/* ============================================================ layers */
+.layers{display:grid;gap:6px}.layer{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);cursor:pointer;transition:border-color .14s,background .14s}
+.layer:hover{border-color:var(--line-2)}
+.layer.on{border-color:var(--accent);background:var(--panel-3)}
+.layer .swatch{width:4px;align-self:stretch;border-radius:99px;background:var(--accent);flex:none;opacity:.35}
+.layer.on .swatch{opacity:1}
+.layer .txt{flex:1;min-width:0}
+.layer .txt b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer .txt small{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.layer .acts{display:flex;gap:2px;opacity:0;transition:opacity .14s}
+.layer:hover .acts,.layer.on .acts{opacity:1}
+.layer .acts button{width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center}
+.layer .acts button:hover{background:var(--panel);color:var(--accent)}
+.layer .acts svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============================================================ dialogs + export */
+dialog{border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--text);padding:0;width:min(420px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.dlghead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlghead h2{font:600 16px/1.2 var(--font-display);flex:1}
+.dlgbody{padding:16px;display:grid;gap:12px}
+.dlgfoot{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+.plist{display:grid;gap:6px;max-height:300px;overflow:auto}
+.pitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.pitem div{flex:1;min-width:0}
+.pitem b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem small{font-size:10.5px;color:var(--faint)}
+.exp{position:absolute;inset:auto 0 18px 0;margin:0 auto;width:min(320px,86%);background:var(--panel);border:1px solid var(--line-2);border-radius:12px;padding:14px;display:grid;gap:8px;box-shadow:var(--shadow);z-index:5}
+.exp b{font:600 13px/1 var(--font-ui)}
+.exp .bar{height:7px;border-radius:99px;background:var(--panel-3);overflow:hidden}
+.exp .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.exp span{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--panel-3);border:1px solid var(--line-2);color:var(--text);padding:10px 14px;border-radius:9px;font-size:12.5px;z-index:40;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(-2px)}
+.toast.bad{border-color:var(--accent);color:var(--accent)}
+
+/* ============================================================ responsive */
+@media (max-width:1400px){
+  .grid{grid-template-columns:270px minmax(0,1fr) 312px}
+  .rail{padding-left:13px;padding-right:13px}
+}
+@media (max-width:1040px){
+  body{overflow:auto}
+  .shell{height:auto;min-height:100vh}
+  .grid{grid-template-columns:1fr;grid-template-areas:"stage" "left" "right"}
+  .stagewrap{grid-area:stage;padding:14px}
+  .stageframe{flex:none;height:min(74vh,860px)}   /* a definite height, so the canvas can fit inside it */
+  .rail{max-height:none;border:0;border-top:1px solid var(--line);padding-bottom:28px}
+  .rail.left{grid-area:left}.rail.right{grid-area:right}
+  .top{height:auto;flex-wrap:wrap;padding:10px 14px;gap:10px}
+  .proj{order:3;width:100%}.proj input{width:100%}
+  .tspacer{display:none}
+  .themes{margin-left:auto}
+}
+@media (max-width:560px){
+  .tops{width:100%;justify-content:space-between}
+  .brand b{font-size:18px}
+  .transport .vol{display:none}
+}
+/* Motion is chrome only, and it is optional. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+/* brand logo */
+.savestate{font:600 11px/1 var(--font-ui);letter-spacing:.06em;color:var(--faint);min-width:70px;text-align:right}
+.savestate.ok{color:var(--ok,#22c55e)}
+.savestate.bad{color:var(--bad,#ff4f8b)}
+.logoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.logoItem{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel2,#151015);display:flex;align-items:center;justify-content:center;padding:8px;cursor:pointer}
+.logoItem img{max-width:100%;max-height:100%;object-fit:contain}
+.logoItem.on{border-color:var(--accent,#ff4f8b);box-shadow:0 0 0 1px var(--accent,#ff4f8b) inset}
+.logoItem .lgdef{position:absolute;top:4px;right:5px;font-size:9px;color:var(--accent,#ff4f8b)}
+.logoEmpty{grid-column:1/-1;font-size:12px;color:var(--faint);padding:8px 0}
+.lgpos{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lgpos button{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--panel2,#151015);cursor:pointer}
+.lgpos button:hover{border-color:var(--accent,#ff4f8b)}
+.lgwarn{margin-top:8px;font-size:12px;line-height:1.4;color:var(--bad,#ff4f8b);background:var(--bad-soft,rgba(255,79,139,.12));border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="/app" title="Back to the Alice dashboard">
+      <img class="brandimg" src="/brand/alice-logo-dark.png" data-logo-dark="/brand/alice-logo-dark.png" data-logo-light="/brand/alice-logo.png" alt="Alice">
+      <span><b>Alice</b><small>clip studio</small></span>
+    </a>
+    <div class="proj">
+      <label for="projectName">Project</label>
+      <input id="projectName" type="text" value="Untitled clip" maxlength="60" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="tspacer"></div>
+    <div class="themes" role="group" aria-label="Theme">
+      <button class="theme" data-theme-set="ink" aria-pressed="true" title="Ink"><i style="background:linear-gradient(135deg,#ff1a1a,#8b0000)"></i><span hidden>Ink</span></button>
+      <button class="theme" data-theme-set="paper" aria-pressed="false" title="Paper"><i style="background:linear-gradient(135deg,#d31616,#fbf6f4)"></i><span hidden>Paper</span></button>
+      <button class="theme" data-theme-set="neon" aria-pressed="false" title="Neon"><i style="background:linear-gradient(135deg,#ff0033,#ff8a5c)"></i><span hidden>Neon</span></button>
+      <button class="theme" data-theme-set="sunset" aria-pressed="false" title="Sunset"><i style="background:linear-gradient(135deg,#ff3b1f,#ffb703)"></i><span hidden>Sunset</span></button>
+    </div>
+    <div class="tops">
+      <span class="savestate" id="saveState" aria-live="polite"></span>
+      <button class="btn ghost" id="btnSave" title="Save this project in this browser">Save</button>
+      <button class="btn ghost" id="btnLoad" title="Load a saved project">Load</button>
+      <button class="btn ghost" id="btnPreset" title="Save or apply a look">Presets</button>
+      <button class="btn primary" id="btnExport" title="Export a 1080x1920 video">Export</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ==================================================== left rail -->
+    <aside class="rail left" aria-label="Media, trim and effects">
+      <section class="sec">
+        <h2><i>01</i>Media</h2>
+        <label class="drop" id="drop" for="fileInput" role="button" tabindex="0" aria-describedby="dropNote">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></svg>
+          <b>Drop a video here</b>
+          <small id="dropNote">MP4, WebM, MOV — it never leaves your computer</small>
+        </label>
+        <input id="fileInput" type="file" accept="video/*" hidden>
+        <div class="mediainfo" id="mediaInfo"><span>No video loaded</span></div>
+        <div class="F" style="margin-top:10px">
+          <label for="urlInput">Or open a clip already in Alice</label>
+          <div class="rowline">
+            <input id="urlInput" type="text" placeholder="/media/ab12/clip01.mp4" autocomplete="off" spellcheck="false">
+            <button class="btn sm" id="btnLoadUrl">Open</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><i>02</i>Trim</h2>
+        <div class="thumbs blank" id="thumbs" aria-hidden="true"></div>
+        <div class="track" aria-hidden="true">
+          <div class="railbar"></div>
+          <div class="fillbar" id="trimFill"></div>
+        </div>
+        <div class="grid2">
+          <label class="F"><span>Start</span><input id="trimStart" type="range" min="0" max="100" step="0.05" value="0" disabled></label>
+          <label class="F"><span>End</span><input id="trimEnd" type="range" min="0" max="100" step="0.05" value="100" disabled></label>
+        </div>
+        <div class="rowline" style="margin-top:6px">
+          <output id="trimRead">0:00.0 – 0:00.0</output>
+          <button class="btn sm ghost" id="btnFullRange">Whole video</button>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><i>03</i>Look</h2>
+        <div class="grid2">
+          <label class="F"><span>Fit</span>
+            <select id="fitSel">
+              <option value="blur">Blur fill</option>
+              <option value="cover">Fill frame</option>
+              <option value="contain">Fit whole</option>
+            </select>
+          </label>
+          <label class="F"><span>Colour</span>
+            <select id="filterSel">
+              <option value="none">Original</option>
+              <option value="vivid">Vivid</option>
+              <option value="bw">Black &amp; white</option>
+              <option value="warm">Warm</option>
+              <option value="cool">Cool</option>
+              <option value="retro">Retro / VHS</option>
+            </select>
+          </label>
+        </div>
+        <div class="F" style="margin-top:9px">
+          <span>Zoom</span>
+          <select id="zoomSel">
+            <option value="none">None</option>
+            <option value="slow">Slow push in</option>
+            <option value="punch">Punch-in every few seconds</option>
+            <option value="both">Slow push + punch</option>
+          </select>
+        </div>
+        <div class="rowline" style="margin-top:8px">
+          <span style="font-size:11.5px;color:var(--dim)">Zoom amount</span>
+          <output id="zoomAmtVal">1.10×</output>
+        </div>
+        <input id="zoomAmt" type="range" min="1.02" max="1.30" step="0.01" value="1.10" aria-label="Zoom amount">
+        <div class="rowline" style="margin-top:8px">
+          <span style="font-size:11.5px;color:var(--dim)">Vignette</span>
+          <output id="vigVal">0%</output>
+        </div>
+        <input id="vig" type="range" min="0" max="0.85" step="0.01" value="0" aria-label="Vignette strength">
+        <label class="F" style="margin-top:9px"><span>Transition</span>
+          <select id="transSel">
+            <option value="none">None</option>
+            <option value="fade">Fade from black</option>
+            <option value="flash">White flash</option>
+            <option value="rise">Rise in</option>
+          </select>
+        </label>
+        <div class="sw" style="margin-top:9px"><span>Progress bar</span><input id="pbOn" type="checkbox" aria-label="Show progress bar"></div>
+        <div class="grid2" id="pbOpts" style="margin-top:7px">
+          <label class="F"><span>Bar colour</span><input id="pbColor" type="color" value="#ff4f8b"></label>
+          <label class="F"><span>Thickness</span><input id="pbH" type="number" min="4" max="40" step="1" value="10"></label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><i>04</i>Sound</h2>
+        <label class="F"><span>Background music</span><input id="musicInput" type="file" accept="audio/*"></label>
+        <div class="mediainfo" id="musicInfo"><span>No music</span><button class="btn sm ghost" id="btnClearMusic" hidden>Remove</button></div>
+        <div class="rowline" style="margin-top:8px"><span style="font-size:11.5px;color:var(--dim)">Music volume</span><output id="musicVolVal">35%</output></div>
+        <input id="musicVol" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Music volume">
+        <div class="sw" style="margin-top:6px"><span>Mute original audio</span><input id="muteVideo" type="checkbox" aria-label="Mute original audio"></div>
+        <div class="rowline" style="margin-top:8px"><span style="font-size:11.5px;color:var(--dim)">Preview volume</span><output id="prevVolVal">100%</output></div>
+        <input id="previewVol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Preview volume">
+      </section>
+
+      <section class="sec">
+        <h2><i>05</i>Project file</h2>
+        <div class="grid2">
+          <button class="btn sm" id="btnExportJson">Download .json</button>
+          <label class="btn sm" for="importJson" style="cursor:pointer">Import .json</label>
+          <input id="importJson" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="hint">Projects stay in this browser. Download the JSON to move one to another computer; the video file itself is never included.</p>
+      </section>
+    </aside>
+
+    <!-- ==================================================== stage -->
+    <section class="stagewrap" aria-label="Preview">
+      <div class="stageframe" id="stageframe">
+        <canvas id="stage" width="1080" height="1920" aria-label="Video preview. Drag a text layer to move it."></canvas>
+        <span class="ratio">9:16 · 1080×1920</span>
+        <div class="exp" id="expOverlay" hidden>
+          <b id="expTitle">Exporting…</b>
+          <div class="bar"><i id="expBar"></i></div>
+          <div class="rowline"><span id="expPct">0%</span><span id="expMsg"></span></div>
+          <button class="btn sm ghost" id="btnCancelExport">Cancel</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="btn icon" id="btnPlay" aria-label="Play">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <span class="time" id="timecode">0:00.0 / 0:00.0</span>
+        <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Playhead">
+        <div class="vol">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+          <input id="volQuick" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        </div>
+      </div>
+      <div id="expResult" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================================================== right rail -->
+    <aside class="rail right" aria-label="Text layers">
+      <section class="sec">
+        <h2><i>06</i>Text layers</h2>
+        <div class="layers" id="layersList"></div>
+        <div class="grid2" style="margin-top:9px">
+          <button class="btn sm" id="btnAddLayer">+ Text</button>
+          <button class="btn sm ghost" id="btnAddSticker">+ Sticker</button>
+        </div>
+        <p class="hint">Drag the selected text on the preview to place it. Each layer has its own start and end time.</p>
+      </section>
+
+      <section class="sec" id="layerPanel">
+        <h2><i>07</i>Selected layer</h2>
+        <div class="F"><label for="lText">Text</label>
+          <textarea id="lText" data-lk="text" rows="3" maxlength="240" placeholder="Say something worth stopping for"></textarea>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <label class="F"><span>Font</span>
+            <select id="lFont" data-lk="font">
+              <optgroup label="Bold display">
+                <option value="Fraunces">Fraunces</option>
+                <option value="Bricolage Grotesque">Bricolage Grotesque</option>
+                <option value="Anton">Anton</option>
+                <option value="Archivo Black">Archivo Black</option>
+                <option value="Bebas Neue">Bebas Neue</option>
+                <option value="Syne">Syne</option>
+                <option value="Rubik Mono One">Rubik Mono One</option>
+                <option value="Playfair Display">Playfair Display</option>
+                <option value="DM Serif Display">DM Serif Display</option>
+              </optgroup>
+              <optgroup label="Clean sans">
+                <option value="Space Grotesk">Space Grotesk</option>
+                <option value="Inter">Inter</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Manrope">Manrope</option>
+                <option value="Sora">Sora</option>
+                <option value="Outfit">Outfit</option>
+              </optgroup>
+              <optgroup label="Handwritten / retro">
+                <option value="Caveat">Caveat</option>
+                <option value="Permanent Marker">Permanent Marker</option>
+                <option value="Lobster">Lobster</option>
+                <option value="Righteous">Righteous</option>
+                <option value="Monoton">Monoton</option>
+              </optgroup>
+            </select>
+          </label>
+          <label class="F"><span>Size (px)</span><input id="lSize" data-lk="size" type="number" min="24" max="260" step="1" value="110"></label>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <label class="F"><span>Colour</span><input id="lColor" data-lk="color" type="color" value="#ffffff"></label>
+          <label class="F"><span>Weight</span>
+            <select id="lWeight" data-lk="weight">
+              <option value="400">Regular</option>
+              <option value="600">Semi-bold</option>
+              <option value="700">Bold</option>
+              <option value="900">Black</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <label class="F"><span>X (%)</span><input id="lX" data-lk="x" type="number" min="5" max="95" step="1" value="50"></label>
+          <label class="F"><span>Y (%)</span><input id="lY" data-lk="y" type="number" min="5" max="95" step="1" value="30"></label>
+        </div>
+        <div class="F" style="margin-top:9px"><span>Alignment</span>
+          <div class="seg" role="group" aria-label="Alignment">
+            <button data-align="left" aria-pressed="false">Left</button>
+            <button data-align="center" aria-pressed="true">Center</button>
+            <button data-align="right" aria-pressed="false">Right</button>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <label class="F"><span>Letter spacing</span><input id="lLetter" data-lk="letter" type="number" min="-10" max="40" step="1" value="0"></label>
+          <label class="F"><span>Line spacing</span><input id="lLine" data-lk="line" type="number" min="0.8" max="2.2" step="0.05" value="1.15"></label>
+        </div>
+
+        <h3 style="font:600 9px/1 var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:16px 0 8px">Style</h3>
+        <div class="sw"><span>Outline</span><input type="checkbox" data-lk="oOn" checked></div>
+        <div class="grid2" style="margin-top:6px">
+          <label class="F"><span>Width</span><input data-lk="oW" type="number" min="1" max="30" step="1" value="8"></label>
+          <label class="F"><span>Colour</span><input data-lk="oColor" type="color" value="#120f16"></label>
+        </div>
+        <div class="sw" style="margin-top:8px"><span>Glow</span><input type="checkbox" data-lk="gOn"></div>
+        <label class="F" style="margin-top:6px"><span>Glow colour</span><input data-lk="gColor" type="color" value="#ff4f8b"></label>
+        <div class="sw" style="margin-top:8px"><span>Drop shadow</span><input type="checkbox" data-lk="shOn"></div>
+        <label class="F" style="margin-top:6px"><span>Shadow colour</span><input data-lk="shColor" type="color" value="#000000"></label>
+        <div class="sw" style="margin-top:8px"><span>Highlight box</span><input type="checkbox" data-lk="boxOn"></div>
+        <label class="F" style="margin-top:6px"><span>Box colour</span><input data-lk="boxColor" type="color" value="#ff4f8b"></label>
+        <div class="sw" style="margin-top:8px"><span>Gradient fill</span><input type="checkbox" data-lk="gradOn"></div>
+        <div class="grid2" style="margin-top:6px">
+          <label class="F"><span>From</span><input data-lk="gradA" type="color" value="#ffd166"></label>
+          <label class="F"><span>To</span><input data-lk="gradB" type="color" value="#ff4f8b"></label>
+        </div>
+
+        <h3 style="font:600 9px/1 var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:16px 0 8px">Animation</h3>
+        <label class="F"><span>Entrance</span>
+          <select data-lk="anim">
+            <option value="pop">Pop in</option>
+            <option value="typewriter">Typewriter</option>
+            <option value="wave">Wave</option>
+            <option value="shake">Shake</option>
+            <option value="pulse">Pulse</option>
+            <option value="bounce">Bounce</option>
+            <option value="fade">Fade</option>
+            <option value="slide">Slide up</option>
+            <option value="karaoke">Karaoke words</option>
+            <option value="none">Still</option>
+          </select>
+        </label>
+        <label class="F" style="margin-top:8px"><span>Entrance length (s)</span><input data-lk="animDur" type="number" min="0.1" max="4" step="0.05" value="0.6"></label>
+
+        <h3 style="font:600 9px/1 var(--font-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:16px 0 8px">Timing</h3>
+        <div class="grid2">
+          <label class="F"><span>Start (s)</span><input data-lk="start" type="number" min="0" step="0.1" value="0"></label>
+          <label class="F"><span>End (s)</span><input data-lk="end" type="number" min="0.1" step="0.1" value="3"></label>
+        </div>
+        <div class="rowline" style="margin-top:8px">
+          <button class="btn sm ghost" id="btnSpanAll">Span whole clip</button>
+          <button class="btn sm ghost" id="btnSyncPlayhead">Start at playhead</button>
+        </div>
+      </section>
+
+      <section class="sec" id="logoPanel">
+        <h2><i>08</i>Brand logo</h2>
+        <p class="hint">Upload a logo, then drag it on the preview. Drag a corner to resize, or the dot above it to rotate.</p>
+        <div class="logoGrid" id="logoGrid"></div>
+        <div class="rowline" style="margin-top:8px">
+          <label class="btn sm" for="logoFile">+ Upload logo</label>
+          <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          <button class="btn sm ghost" id="lgDefault">Make default</button>
+          <button class="btn sm ghost" id="lgRemove">Remove</button>
+        </div>
+        <div class="lgwarn" id="lgWarn" hidden></div>
+        <div class="F" style="margin-top:12px"><span>Position</span>
+          <div class="lgpos" role="group" aria-label="Logo position">
+            <button type="button" data-lgpos="tl" title="Top left" aria-label="Top left"></button>
+            <button type="button" data-lgpos="tc" title="Top centre" aria-label="Top centre"></button>
+            <button type="button" data-lgpos="tr" title="Top right" aria-label="Top right"></button>
+            <button type="button" data-lgpos="ml" title="Middle left" aria-label="Middle left"></button>
+            <button type="button" data-lgpos="mc" title="Centre" aria-label="Centre"></button>
+            <button type="button" data-lgpos="mr" title="Middle right" aria-label="Middle right"></button>
+            <button type="button" data-lgpos="bl" title="Bottom left" aria-label="Bottom left"></button>
+            <button type="button" data-lgpos="bc" title="Bottom centre" aria-label="Bottom centre"></button>
+            <button type="button" data-lgpos="br" title="Bottom right" aria-label="Bottom right"></button>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:9px">
+          <label class="F"><span>Width (%)</span><input id="lgW" type="range" min="4" max="80" step="1"></label>
+          <label class="F"><span>Rotation (°)</span><input id="lgRot" type="range" min="-180" max="180" step="1"></label>
+        </div>
+        <label class="F" style="margin-top:6px"><span>Opacity <b id="lgOpacityVal">100%</b></span><input id="lgOpacity" type="range" min="0" max="100" step="1"></label>
+        <div class="sw" style="margin-top:8px"><span>Border</span><input type="checkbox" id="lgBorderOn"></div>
+        <div class="grid2" style="margin-top:6px">
+          <label class="F"><span>Colour</span><input id="lgBorderColor" type="color" value="#ffffff"></label>
+          <label class="F"><span>Thickness (px)</span><input id="lgBorderPx" type="number" min="0" max="40" step="1" value="4"></label>
+        </div>
+        <label class="F" style="margin-top:6px"><span>Corner radius (px)</span><input id="lgRadius" type="number" min="0" max="120" step="1" value="16"></label>
+        <div class="sw" style="margin-top:8px"><span>Drop shadow</span><input type="checkbox" id="lgShadow"></div>
+        <div class="sw" style="margin-top:8px"><span>Show safe zones</span><input type="checkbox" id="lgSafe" checked></div>
+        <div class="sw" style="margin-top:8px"><span>Use on all new clips</span><input type="checkbox" id="lgApplyAll"></div>
+        <label class="F" style="margin-top:8px"><span>Show it</span>
+          <select id="lgRange">
+            <option value="all">Whole clip</option>
+            <option value="custom">Only part of the clip</option>
+          </select>
+        </label>
+        <div class="grid2" id="lgRangeBox" style="margin-top:6px">
+          <label class="F"><span>From (s)</span><input id="lgStart" type="number" min="0" step="0.1" value="0"></label>
+          <label class="F"><span>To (s)</span><input id="lgEnd" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+        <div class="rowline" style="margin-top:10px">
+          <button class="btn sm primary" id="lgSaveBrand">Save to Brand kit</button>
+        </div>
+        <p class="hint" id="lgHint">Saved here with the project. Save to the Brand kit to use it on the clips Alice makes for you.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- hidden media elements -->
+<video id="src" playsinline preload="auto" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true"></video>
+<audio id="music" loop preload="auto" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true"></audio>
+
+<dialog id="askdlg">
+  <form method="dialog">
+    <div class="dlghead"><h2 id="askTitle">Name it</h2></div>
+    <div class="dlgbody"><label class="F"><span id="askLabel">Name</span><input id="askInput" type="text" maxlength="60" autocomplete="off"></label></div>
+    <div class="dlgfoot"><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" value="ok" id="askOk">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="listdlg">
+  <div class="dlghead"><h2 id="listTitle">Saved projects</h2><button class="btn icon ghost" id="listClose" aria-label="Close">×</button></div>
+  <div class="dlgbody"><div class="plist" id="listBody"></div></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/alice.js"></script>
+</body>
+</html>
