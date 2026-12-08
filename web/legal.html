@@ -7,7 +7,7 @@
 <meta name="description" content="{{DESC}}">
 <link rel="canonical" href="{{SITE}}/{{PAGE_PATH}}">
 <meta name="robots" content="index,follow">
-<link rel="icon" type="image/png" href="/brand/alice-favicon.png">
+<link rel="icon" type="image/png" href="/brand/alice-favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -35,22 +35,22 @@
 </script>
 <style>
 :root{
-  /* black + red: every colour on this page comes from here */
-  --brand:#ff1a1a;--brand-hi:#ff4d4d;--ink:#f2ecec;--deep:#ff6b6b;--on-accent:#0b0505;
-  --grad:linear-gradient(135deg,#ff1a1a,#8b0000);--grad-hot:linear-gradient(135deg,#ff4d4d,#a30000);
-  --frame:#050505;--frame-text:#f5f0f0;--frame-dim:#b8a9a9;
-  --bg:#0a0707;--panel:#140808;--panel-2:#170a0a;--muted:#160a0a;--line:rgba(255,26,26,.16);--line-2:rgba(255,26,26,.30);
-  --text:#f2ecec;--dim:#b9aaaa;--faint:#8e7e7e;
-  --glow:0 0 12px rgba(255,26,26,.6);--glow-strong:0 0 26px rgba(255,26,26,.75),0 0 60px rgba(255,26,26,.28);
+  /* indigo + violet: every colour on this page comes from here */
+  --brand:#818cf8;--brand-hi:#a5b4fc;--ink:#f8fafc;--deep:#a5b4fc;--on-accent:#090b16;
+  --grad:linear-gradient(135deg,#2563eb,#7c3aed 52%,#db2777);--grad-hot:linear-gradient(135deg,#1d4ed8,#6d28d9 52%,#be185d);
+  --frame:#070a13;--frame-text:#f8fafc;--frame-dim:#a7b2c8;
+  --bg:#090b16;--panel:#151b2b;--panel-2:#312e81;--muted:#111728;--line:#273449;--line-2:#3a4a68;
+  --text:#f8fafc;--dim:#b8c2d9;--faint:#8794ac;
+  --glow:0 0 12px rgba(129,140,248,.55);--glow-strong:0 0 26px rgba(129,140,248,.65),0 0 60px rgba(139,92,246,.25);
   color-scheme:dark}
 :root[data-theme=light]{
-  --brand:#e00000;--brand-hi:#ff2a2a;--deep:#b00000;--on-accent:#fff;
-  --grad:linear-gradient(135deg,#e00000,#8b0000);--grad-hot:linear-gradient(135deg,#ff2a2a,#b00000);
-  --frame:#120808;--frame-text:#f5f0f0;--frame-dim:#c4a9a9;
-  --bg:#fffafa;--panel:#fff;--panel-2:#fff1f1;--panel-3:#ffe7e7;--muted:#fff0f0;
-  --line:rgba(224,0,0,.16);--line-2:rgba(224,0,0,.28);
-  --text:#2a1717;--ink:#1b0c0c;--dim:#6f5a5a;--faint:#9a8484;
-  --glow:0 0 12px rgba(224,0,0,.35);--glow-strong:0 0 22px rgba(224,0,0,.45),0 0 52px rgba(224,0,0,.16);
+  --brand:#6366f1;--brand-hi:#4f46e5;--deep:#4f46e5;--on-accent:#fff;
+  --grad:linear-gradient(135deg,#4f46e5,#7c3aed);--grad-hot:linear-gradient(135deg,#4338ca,#6d28d9);
+  --frame:#0b1020;--frame-text:#f8fafc;--frame-dim:#a7b2c8;
+  --bg:#ffffff;--panel:#f8fafc;--panel-2:#eef2ff;--panel-3:#e0e7ff;--muted:#f1f5f9;
+  --line:#e2e8f0;--line-2:#cbd5e1;
+  --text:#0f172a;--ink:#0f172a;--dim:#475569;--faint:#64748b;
+  --glow:0 0 12px rgba(99,102,241,.30);--glow-strong:0 0 22px rgba(99,102,241,.38),0 0 52px rgba(139,92,246,.14);
   color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Geist","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -100,7 +100,7 @@ article{animation:legalin .35s ease both}
 </style>
 </head>
 <body data-page="{{PAGE}}">
-<header><div class="bar"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png" data-logo-dark="/brand/alice-logo-dark.png" data-logo-light="/brand/alice-logo.png" alt="Alice" height="42"></a>
+<header><div class="bar"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice" height="42"></a>
   <button class="theme-btn" data-act="theme" aria-label="Switch to light mode" title="Light mode" style="margin-left:auto"><svg class="i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 72a56 56 0 1 0 56 56 56 56 0 0 0-56-56Zm0 96a40 40 0 1 1 40-40 40 40 0 0 1-40 40Zm0-128a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8Zm0 152a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8ZM56 120a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8Zm152 0a8 8 0 0 1-8 8h-8a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8ZM69.66 69.66a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm132 132a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm0-132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Zm-132 132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Z"/></svg><svg class="i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54 142.23a8 8 0 0 0-8-2 88.08 88.08 0 0 1-109.8-109.8 8 8 0 0 0-10-10 104.11 104.11 0 1 0 132 132 8 8 0 0 0-4.2-10.2Z"/></svg></button>
   <nav aria-label="Legal pages"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/acceptable-use">Acceptable use</a></nav></div></header>
 <main>
@@ -109,16 +109,16 @@ article{animation:legalin .35s ease both}
 <article id="terms">
 <h1>Terms of Service</h1>
 <p class="updated">Last updated 13 November 2026</p>
-<p>These Terms are a binding agreement between you and {{NAME}} ("Alice", "we", "us") for the use of the website and app at {{SITE}} (the "Service"). By creating an account or using the Service you accept these Terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/acceptable-use">Acceptable Use Policy</a>. If you do not agree, do not use the Service.</p>
+<p>These Terms are a binding agreement between you and {{NAME}} ("Alice", "we", "us") for the use of the website and app at {{SITE}} (the "Service"). By using the Service you accept these Terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/acceptable-use">Acceptable Use Policy</a>. If you do not agree, do not use the Service.</p>
 
 <h2>1. The Service</h2>
 <p>Alice finds moments in videos and live streams, cuts them into short vertical clips with captions and titles, and can post them to accounts you connect. Clip selection, captions, titles and other output are produced automatically, partly by artificial intelligence, and may be inaccurate, incomplete or unsuitable. You are responsible for reviewing anything before you publish or rely on it.</p>
 
-<h2>2. Your account</h2>
+<h2>2. Your use</h2>
 <ul>
   <li>You must be at least 13 years old, or the minimum age to use online services in your country if higher, and able to enter a binding contract.</li>
-  <li>Give accurate details, confirm your email address and keep your sign-in details secure. You are responsible for all activity in your account.</li>
-  <li>One person per account.</li>
+  <li>Alice has no sign-in: whoever can open the app on this installation can use it and see its data. Keep the computer and the address you run it on secure.</li>
+  <li>You are responsible for all activity on your installation.</li>
 </ul>
 
 <h2>3. Your content</h2>
@@ -130,7 +130,7 @@ article{animation:legalin .35s ease both}
 </ul>
 
 <h2>4. Acceptable use</h2>
-<p>You must follow our <a href="/acceptable-use">Acceptable Use Policy</a>. We may remove content, stop processing, or suspend or close accounts that break it.</p>
+<p>You must follow our <a href="/acceptable-use">Acceptable Use Policy</a>. We may remove content, stop processing, or suspend or close access to the Service if it is broken.</p>
 
 <h2>5. Availability, outages and changes</h2>
 <p>The Service depends on our own systems and on third parties we do not control, including video platforms, our AI provider, hosting and network providers. <b>We do not guarantee that the Service will be available, uninterrupted, timely or error-free.</b> It may be unavailable or degraded at any time, for example during maintenance, outages, failures or changes at those third parties, security incidents or events beyond our reasonable control. In such cases:</p>
@@ -158,7 +158,7 @@ article{animation:legalin .35s ease both}
 <p>You agree to indemnify us against claims, losses and costs (including reasonable legal fees) arising from your content, your use of the Service, or your breach of these Terms or of anyone's rights.</p>
 
 <h2>11. Suspension and termination</h2>
-<p>You may stop using the Service and ask us to delete your account at any time. We may suspend or terminate access immediately if you breach these Terms, if required by law, or to protect the Service or others. Sections that by their nature should survive termination do so.</p>
+<p>You may stop using the Service and delete your data in the app at any time. We may suspend or terminate access immediately if you breach these Terms, if required by law, or to protect the Service or others. Sections that by their nature should survive termination do so.</p>
 
 <h2>12. Changes to these Terms</h2>
 <p>We may update these Terms. Material changes will be announced in the app or by email before they take effect. Continuing to use the Service after that means you accept the updated Terms.</p>
@@ -179,7 +179,7 @@ article{animation:legalin .35s ease both}
 <article id="acceptable-use">
 <h1>Acceptable Use Policy</h1>
 <p class="updated">Last updated 13 November 2026</p>
-<p>This policy is part of our <a href="/terms">Terms</a>. Breaking it can lead to content removal and suspension or closure of your account.</p>
+<p>This policy is part of our <a href="/terms">Terms</a>. Breaking it can lead to content removal and suspension or closure of access to the Service.</p>
 
 <h2>You must not use Alice to</h2>
 <ul>
@@ -187,8 +187,7 @@ article{animation:legalin .35s ease both}
   <li>create or spread content that is illegal, sexually exploits minors, promotes violence or terrorism, harasses, threatens or defames others, or is hateful;</li>
   <li>mislead people, impersonate others, or publish spam or deceptive clips;</li>
   <li>break the rules of YouTube, Twitch, Kick, Instagram, TikTok or any other platform you take content from or post to;</li>
-  <li>create multiple accounts, or share or resell accounts;</li>
-  <li>probe, scan or test our systems for vulnerabilities, bypass limits, overload the Service, or access accounts or data that are not yours;</li>
+  <li>probe, scan or test our systems for vulnerabilities, bypass limits, overload the Service, or access data that is not yours;</li>
   <li>use automated means to access the Service other than through features we provide.</li>
 </ul>
 
@@ -204,27 +203,25 @@ article{animation:legalin .35s ease both}
 
 <h2>What we collect</h2>
 <ul>
-  <li><b>Account.</b> Email address, name, and either a password (stored only as a one-way scrypt hash) or, with Sign in with Google, your Google account ID, name and email. Whether you have confirmed your email.</li>
+  <li><b>Installation details.</b> The name and email address you choose to show in the app, and your settings. No sign-in is needed, so Alice does not collect a password.</li>
   <li><b>What you give us to clip.</b> Links you paste, files you upload, creators and channel links you add, and your settings.</li>
   <li><b>What we make from it.</b> Downloaded videos, transcripts, loudness and chat-activity figures, clips, titles, captions and scores.</li>
   <li><b>Public channel details.</b> For channel links you add: the channel's public name, picture, follower count and live status from YouTube, Twitch or Kick.</li>
   <li><b>Connected accounts.</b> Access tokens from YouTube or Instagram if you connect them to post clips.</li>
-  <li><b>AI usage.</b> A record of each AI check made for your account: when, what for and how many tokens it used.</li>
-  <li><b>Technical data.</b> Session records with IP address and browser, and server logs, used for security and to keep the Service running.</li>
+  <li><b>AI usage.</b> A record of each AI check made on this installation: when, what for and how many tokens it used.</li>
+  <li><b>Technical data.</b> Server logs with IP address and browser, used for security and to keep the Service running.</li>
 </ul>
 
 <h2>Why we use it</h2>
 <ul>
   <li>To provide the Service you asked for: downloading, transcribing, judging, cutting, captioning and posting clips (performance of our contract with you).</li>
-  <li>To keep accounts secure, prevent fraud and abuse, and enforce our Terms (our legitimate interests).</li>
-  <li>To send account emails such as email confirmation and password resets (contract and legitimate interests).</li>
+  <li>To keep the Service secure, prevent fraud and abuse, and enforce our Terms (our legitimate interests).</li>
 </ul>
 <p>We do not sell your information, do not use it for advertising, and do not use your videos or clips to train AI models.</p>
 
 <h2>Who else handles it</h2>
 <ul>
   <li><b>Our AI provider</b> receives transcript text and loudness and chat figures for the moments being judged, to choose clips and write titles and captions. Speech is transcribed on our own servers.</li>
-  <li><b>Our email provider</b> delivers account emails.</li>
   <li><b>Our hosting providers</b> store and run the Service.</li>
   <li><b>YouTube, Instagram, Twitch and Kick</b> receive the requests needed to fetch content and public channel details and, when you choose, the clips you post.</li>
   <li><b>Authorities or others</b> where the law requires it, or to protect our rights, users or the public.</li>
@@ -233,24 +230,24 @@ article{animation:legalin .35s ease both}
 
 <h2>Google user data</h2>
 <div class="box">Alice's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</div>
-<p>With Sign in with Google we receive only your name, email address and Google account ID, to create and sign in to your account. If you connect YouTube, we use that access only to upload the clips you choose to your channel. We do not use Google user data for advertising, do not sell it, and do not let humans read it except with your permission, for security, or where the law requires. You can remove access in your Google account's security settings or by disconnecting the account in Alice.</p>
+<p>If you connect YouTube, we use the access you grant only to upload the clips you choose to your channel. We do not use Google user data for advertising, do not sell it, and do not let humans read it except with your permission, for security, or where the law requires. You can remove access in your Google account's security settings or by disconnecting the account in Alice.</p>
 
 <h2>Cookies</h2>
-<p>We use one essential cookie to keep you signed in. It is not readable by page scripts and is not used for tracking. We use no advertising or analytics cookies, so no consent banner is needed.</p>
+<p>Alice does not set cookies for sign-in, advertising or tracking. A browser that was used with an older version of Alice may still hold a sign-in cookie; clearing cookies for this site removes it.</p>
 
 <h2>How long we keep it</h2>
 <ul>
-  <li>Account data: while your account is open.</li>
-  <li>Videos, transcripts and clips: until you delete them or your account.</li>
+  <li>Installation data: while you keep using the installation.</li>
+  <li>Videos, transcripts and clips: until you delete them.</li>
   <li>Live-stream recordings: only in a short rolling buffer while recording, then deleted.</li>
   <li>Security logs: for a limited period, then deleted.</li>
 </ul>
 
 <h2>Your rights</h2>
-<p>Depending on where you live, you can ask to access, correct, delete or receive a copy of your data, object to or restrict some uses, and complain to your data protection authority. You can delete videos and disconnect accounts in the app at any time. For anything else, contact {{CONTACT}}. We may need to confirm your identity first.</p>
+<p>Depending on where you live, you can ask to access, correct, delete or receive a copy of your data, object to or restrict some uses, and complain to your data protection authority. You can delete videos and disconnect accounts in the app at any time. For anything else, contact {{CONTACT}}.</p>
 
 <h2>Security</h2>
-<p>Connections are encrypted, passwords are hashed, each account's data is kept separate, and access is limited. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.</p>
+<p>Connections are encrypted, access is limited to the computer or network you run Alice on, and no passwords are stored. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.</p>
 
 <h2>Children</h2>
 <p>Alice is not meant for children under 13, or under 16 where local law sets that age. We do not knowingly collect their information and will delete it if we learn of it.</p>
@@ -265,11 +262,11 @@ article{animation:legalin .35s ease both}
 </main>
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png" alt="Alice" height="42"></a>
+    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice" height="42"></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
-      <a class="fcta" href="/signup">Sign up</a></div>
+      <a class="fcta" href="/app">Open Alice</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-    <div><h4>Get started</h4><ul><li><a href="/signup">Create an account</a></li><li><a href="/login">Sign in</a></li><li><a href="/reset">Reset password</a></li></ul></div>
+    <div><h4>Get started</h4><ul><li><a href="/app">Open the app</a></li><li><a href="/#how">How it works</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li></ul></div>
   </div>
   <div class="fbottom"><span>© <span class="fy"></span> Alice</span><span>Free and open source.</span></div>

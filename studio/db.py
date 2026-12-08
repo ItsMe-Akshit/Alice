@@ -29,15 +29,13 @@ users = sa.Table(
     sa.Column("id", sa.String(40), primary_key=True),
     sa.Column("email", sa.String(254), nullable=False, unique=True),          # always lower case
     sa.Column("name", sa.String(120), nullable=False, server_default=""),
-    sa.Column("password_hash", sa.String(300)),                               # empty for Google-only accounts
-    sa.Column("google_sub", sa.String(64), unique=True),
+    sa.Column("password_hash", sa.String(300)),                               # kept from older copies; no sign-in uses it
+    sa.Column("google_sub", sa.String(64), unique=True),                      # kept from older copies
     sa.Column("is_admin", sa.Boolean, nullable=False, server_default=sa.false()),
     sa.Column("disabled", sa.Boolean, nullable=False, server_default=sa.false()),
     sa.Column("created_at", sa.Float, nullable=False),
     sa.Column("last_seen", sa.Float),
-    # when the address was proven to belong to this account; empty until then. The older email_ok table is kept
-    # in step so accounts confirmed before this column existed stay confirmed.
-    sa.Column("email_verified", sa.Float),
+    sa.Column("email_verified", sa.Float),                                    # kept from older copies
 )
 sessions = sa.Table(
     "sessions", meta,
@@ -61,32 +59,6 @@ usage = sa.Table(                                                             # 
     sa.Index("usage_user_t", "user_id", "t"),
 )
 
-
-email_ok = sa.Table(                                                          # addresses proven to belong to the account
-    "email_ok", meta,
-    sa.Column("user_id", sa.String(40), primary_key=True),                    # "_existing" marks that older accounts were counted
-    sa.Column("verified_at", sa.Float, nullable=False),
-)
-email_tokens = sa.Table(                                                      # one-time links: verify an email, reset a password
-    "email_tokens", meta,
-    sa.Column("token_hash", sa.String(64), primary_key=True),                 # sha256 of the link token; the token itself is never stored
-    sa.Column("user_id", sa.String(40), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
-    sa.Column("purpose", sa.String(10), nullable=False),                      # verify | reset
-    sa.Column("expires_at", sa.Float, nullable=False),
-    sa.Column("used_at", sa.Float),
-)
-otp_codes = sa.Table(                                                         # the six-digit codes emailed for sign-up and password reset
-    "otp_codes", meta,
-    sa.Column("id", sa.Integer, primary_key=True, autoincrement=True),
-    sa.Column("email", sa.String(254), nullable=False, index=True),           # always lower case
-    sa.Column("code_hash", sa.String(64), nullable=False, index=True),        # sha256 of email + purpose + code; the code is never stored
-    sa.Column("purpose", sa.String(16), nullable=False),                      # signup | reset
-    sa.Column("created_at", sa.Float, nullable=False),
-    sa.Column("expires_at", sa.Float, nullable=False),
-    sa.Column("attempts", sa.Integer, nullable=False, server_default="0"),    # wrong guesses at this code
-    sa.Column("used_at", sa.Float),
-    sa.Index("otp_email_purpose", "email", "purpose"),
-)
 
 drafts = sa.Table(                                                            # editor progress, saved per person and per project
     "drafts", meta,

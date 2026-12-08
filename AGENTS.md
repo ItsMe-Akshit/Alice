@@ -40,16 +40,17 @@ are there, and only then offer to delete the old folder. Never delete anything w
 | `studio/transcribe.py`, `studio/asr_worker.py` | Speech to text, here or on a second machine |
 | `studio/render.py` | Cutting, layouts and captions (ffmpeg and Pillow) |
 | `studio/media.py` | Downloading (yt-dlp), probing, audio |
-| `studio/auth.py`, `studio/account.py`, `studio/admin.py` | Sign-in, deleting things, the admin dashboard |
+| `studio/auth.py`, `studio/account.py`, `studio/admin.py` | The owner, deleting things, the admin dashboard |
 | `studio/db.py` | Database tables (SQLAlchemy core; SQLite or PostgreSQL) |
-| `web/index.html` | The whole signed-in app, one file, no build step |
+| `web/index.html` | The whole app, one file, no build step |
 
 ## Rules worth knowing
 
-- **Sign-in is off by default** (`config.ACCOUNTS`): every request then belongs to one built-in owner
-  (`auth.local_user()`). With `PEAKCUT_ACCOUNTS=1` it is a normal multi-user site. Both paths are tested.
-- **Who is asking** always comes from the session (`ctx.uid()`), never from the request body. Background threads
-  set it themselves with `ctx.as_user(...)`.
+- **There is no sign-in.** Every request belongs to one built-in owner (`auth.local_user()`): the oldest account in
+  an older database, or a new local one. Nothing may add a sign-in page, session or account flow back.
+- **Who is asking** comes from the gate, never from the request body. A browser that still holds a session cookie
+  from an older copy keeps owning its data; new browsers get the local owner. Background threads set the owner
+  themselves with `ctx.as_user(...)`.
 - **Anything that changes what a user sees must call `ctx.bump()`**. The page polls `/api/sync`, which answers
   from memory when that user's counter has not moved.
 - **Text from videos is untrusted**: it goes into prompts through `brain._safe` and out through `brain._text`.

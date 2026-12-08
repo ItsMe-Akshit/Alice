@@ -3,7 +3,7 @@ stand-ins answering the way their documentation says, so nothing leaves this mac
 import json, os, sys, tempfile, time
 from urllib.parse import parse_qs, urlparse
 os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-connect-")
-os.environ.update(DATABASE_URL="", PEAKCUT_ACCOUNTS="1", PEAKCUT_PUBLIC_URL="https://clips.example.com", PEAKCUT_VERIFY_EMAIL="0",
+os.environ.update(DATABASE_URL="", PEAKCUT_PUBLIC_URL="https://clips.example.com",
                   GOOGLE_CLIENT_ID="", GOOGLE_CLIENT_SECRET="", GOOGLE_CLIENT_FILE="", PEAKCUT_IG_APP_ID="", PEAKCUT_IG_APP_SECRET="",
                   PEAKCUT_TIKTOK_CLIENT_KEY="", PEAKCUT_TIKTOK_CLIENT_SECRET="")
 sys.path.insert(0, ".")
@@ -19,23 +19,13 @@ def check(n, got, want=True):
 
 BASE = "https://clips.example.com"
 ORIGIN = {"Origin": BASE}
-def person(email, admin=False):
-    u, _ = auth._create(email, email.split("@")[0], password_hash="x")
-    if admin:
-        with db.engine.begin() as c:
-            c.execute(db.users.update().where(db.users.c.id == u.id).values(is_admin=True))
-    cl = TestClient(server.app, base_url=BASE, follow_redirects=False)
-    cl.cookies.set(auth.COOKIE, auth.start_session(u.id))
-    return u, cl
-boss, a = person("boss@example.com", admin=True)
-user, b = person("user@example.com")
+owner = auth.local_user()
+a = TestClient(server.app, base_url=BASE, follow_redirects=False)
 
-# ---- nothing is set up: the buttons say so, and only an admin may set it up
-st = b.get("/api/status").json()
+# ---- nothing is set up: the buttons say so
+st = a.get("/api/status").json()
 check("nothing can be connected before setup", st["connect"], {"youtube": False, "instagram": False, "tiktok": False})
-check("a normal user cannot see the setup", b.get("/api/apps").status_code, 404)
-check("...or change it", b.put("/api/apps", json={"platform": "tiktok", "client_id": "abcd", "client_secret": "x"}, headers=ORIGIN).status_code, 404)
-r = b.get("/oauth/instagram/start")
+r = a.get("/oauth/instagram/start")
 check("Connect before setup comes back with a reason", (r.status_code, "connect_error" in r.headers.get("location", "")), (303, True))
 check("setup from another website is refused", a.put("/api/apps", json={"platform": "tiktok", "client_id": "abcd1234", "client_secret": "s"},
                                                     headers={"Origin": "https://evil.example"}).status_code, 403)
@@ -48,7 +38,7 @@ check("secrets are never sent back", any("secret-value" in json.dumps(v) for v i
 check("each platform shows the address to register", apps["tiktok"]["redirect"], BASE + "/oauth/tiktok/callback")
 r = a.put("/api/apps", json={"platform": "tiktok", "client_id": "", "client_secret": "tiktok-secret-value2"}, headers=ORIGIN)
 check("a new secret alone keeps the saved id", accounts.app_keys("tiktok"), ("awtiktokkey123", "tiktok-secret-value2"))
-check("everyone can connect now", b.get("/api/status").json()["connect"], {"youtube": True, "instagram": True, "tiktok": True})
+check("everyone can connect now", a.get("/api/status").json()["connect"], {"youtube": True, "instagram": True, "tiktok": True})
 
 # ---- the platforms, as stand-ins
 class R:
@@ -117,42 +107,38 @@ def connect(cl, pf, code="code1"):
     state = parse_qs(loc.query)["state"][0]
     back = cl.get(f"/oauth/{pf}/callback", params={"code": code, "state": state})
     return loc, back
-loc, back = connect(b, "youtube")
+loc, back = connect(a, "youtube")
 check("YouTube: Google's page, asking to upload", (loc.netloc, "youtube.upload" in parse_qs(loc.query)["scope"][0]), ("accounts.google.com", True))
 check("YouTube: back on Connected apps, connected", (back.status_code, back.headers["location"].startswith("/app/settings/apps?connected=youtube")), (303, True))
-loc, back = connect(b, "instagram", "igcode#_")
+loc, back = connect(a, "instagram", "igcode#_")
 q = parse_qs(loc.query)
 check("Instagram: Instagram's own page, with publishing permission", (loc.netloc, q["client_id"][0], "instagram_business_content_publish" in q["scope"][0]),
       ("www.instagram.com", "1234567890", True))
 check("Instagram: connected, with the #_ Instagram adds to the code removed", "connected=instagram" in back.headers["location"])
-loc, back = connect(b, "tiktok")
+loc, back = connect(a, "tiktok")
 q = parse_qs(loc.query)
 check("TikTok: TikTok's own page, asking to post", (loc.netloc, q["client_key"][0], q["scope"][0]), ("www.tiktok.com", "awtiktokkey123", "user.info.basic,video.publish"))
 check("TikTok: connected", "connected=tiktok" in back.headers["location"])
-accs = {x["platform"]: x for x in b.get("/api/accounts").json()}
+accs = {x["platform"]: x for x in a.get("/api/accounts").json()}
 check("all three accounts are listed with their names", (accs["youtube"]["name"], accs["instagram"]["name"], accs["tiktok"]["name"]),
       ("My Channel", "@clipper", "@streamerclips"))
-check("tokens never reach the page", any(t in b.get("/api/accounts").text for t in ("ig-long", "tt-access", "yt-refresh")), False)
-check("someone else's accounts are not mine", a.get("/api/accounts").json(), [])
-r = b.get("/oauth/tiktok/callback", params={"code": "x", "state": "made-up"})
+check("tokens never reach the page", any(t in a.get("/api/accounts").text for t in ("ig-long", "tt-access", "yt-refresh")), False)
+r = a.get("/oauth/tiktok/callback", params={"code": "x", "state": "made-up"})
 check("a made-up return is refused", "connect_error" in r.headers["location"])
-r = b.get("/oauth/tiktok/callback", params={"error": "access_denied"})
+r = a.get("/oauth/tiktok/callback", params={"error": "access_denied"})
 check("cancelling on the platform says so", "cancelled" in r.headers["location"])
-loc = urlparse(a.get("/oauth/tiktok/start").headers["location"])
-r = b.get("/oauth/tiktok/callback", params={"code": "c", "state": parse_qs(loc.query)["state"][0]})
-check("one person's sign-in cannot be finished by another", "connect_error" in r.headers["location"])
-check("an unknown platform does not exist", b.get("/oauth/myspace/start").status_code, 404)
+check("an unknown platform does not exist", a.get("/oauth/myspace/start").status_code, 404)
 
 # ---- the one-hour links Instagram fetches clips from
-with ctx.as_user(user.id):
-    jd = config.user_dir(user.id) / "jobs" / "job-12345678" / "clips"
+with ctx.as_user(owner.id):
+    jd = config.user_dir(owner.id) / "jobs" / "job-12345678" / "clips"
 jd.mkdir(parents=True)
-(jd.parent / "job.json").write_text(json.dumps({"id": "job-12345678", "user": user.id, "dir": str(jd.parent), "clips": [], "status": "done",
+(jd.parent / "job.json").write_text(json.dumps({"id": "job-12345678", "user": owner.id, "dir": str(jd.parent), "clips": [], "status": "done",
                                                 "creator": None, "created": time.time(), "options": {}, "source": {"type": "file"}}), encoding="utf-8")
 (jd / "clip01.mp4").write_bytes(b"\x00" * 6_000)
 from studio import jobs
-jobs.load_user(user.id)
-with ctx.as_user(user.id):
+jobs.load_user(owner.id)
+with ctx.as_user(owner.id):
     link = accounts.clip_link("job-12345678", "clip01.mp4")
 anon = TestClient(server.app, base_url=BASE)
 path = urlparse(link).path
@@ -160,12 +146,12 @@ check("a signed link serves the clip to anyone, no sign-in", (anon.get(path).sta
 bad = path.replace(".mp4", "x.mp4")
 check("a changed link does not", anon.get(bad).status_code, 404)
 check("a made-up link does not", anon.get("/pub/abc.def.mp4").status_code, 404)
-with ctx.as_user(user.id):
+with ctx.as_user(owner.id):
     old = accounts.clip_link("job-12345678", "clip01.mp4", seconds=-5)
 check("an expired link does not", anon.get(urlparse(old).path).status_code, 404)
 
 # ---- posting
-with ctx.as_user(user.id):
+with ctx.as_user(owner.id):
     ig, ttacc = accounts.get(accs["instagram"]["id"]), accounts.get(accs["tiktok"]["id"])
     calls.clear()
     rid, url = accounts.instagram_upload(ig, jd / "clip01.mp4", "My caption", "job-12345678")

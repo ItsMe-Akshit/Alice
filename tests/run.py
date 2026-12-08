@@ -3,7 +3,8 @@
     python tests/run.py
 
 Starts PeakCut on a spare port with an empty, temporary data folder, runs the tests against it, then stops it and
-deletes the folder. Your real data and your running server are never touched. No AI key is needed: the tests cover accounts, permissions, limits and the queue, not clip quality."""
+deletes the folder. Your real data and your running server are never touched. No AI key is needed: the tests cover
+permissions, limits, the queue and the editor's data, not clip quality."""
 import os
 import shutil
 import subprocess
@@ -22,10 +23,8 @@ def main() -> int:
     data = Path(tempfile.mkdtemp(prefix="peakcut-test-"))
     env = {**os.environ, "PEAKCUT_DATA": str(data), "PEAKCUT_PORT": str(PORT), "PEAKCUT_PUBLIC_URL": BASE,
            "PEAKCUT_HOST": "127.0.0.1", "PEAKCUT_AUTO_RELOAD": "0", "DATABASE_URL": "",
-           "PEAKCUT_ACCOUNTS": "1", "PEAKCUT_FETCH_MODEL": "0", "PEAKCUT_UPDATE_CHECK": "0",                   # these tests are about people signing in; tests/test_local.py covers the default
-           # nothing outside this machine is contacted: no AI, no email, no Google sign-in
-           "PEAKCUT_SMTP_HOST": "", "PEAKCUT_VERIFY_EMAIL": "1",   # the tests cover the confirm-your-email rule
-           "PEAKCUT_FIRST_USER_ADMIN": "0",                        # the test server's first account is a normal user
+           "PEAKCUT_FETCH_MODEL": "0", "PEAKCUT_UPDATE_CHECK": "0",   # these tests are not about the model or updates
+           # nothing outside this machine is contacted: no AI, no platform setup
            "GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "", "GOOGLE_CLIENT_FILE": "", "PYTHONUNBUFFERED": "1",
            "PEAKCUT_AI_KEY": "", "PEAKCUT_AI_KEY_FILE": "", "PEAKCUT_AI_MODELS": "",
            "PEAKCUT_AI_LOCAL": "0",                                # a developer's own Ollama must not change these answers
@@ -47,8 +46,7 @@ def main() -> int:
         else:
             print("The test server did not start.")
             return 1
-        runs = [("permissions", ["tests/test_permissions.py", BASE, str(ROOT), sys.executable]),
-                ("the six-digit code", ["tests/test_otp.py", BASE]),
+        runs = [("permissions, the admin area and old sign-in links", ["tests/test_permissions.py", BASE, str(ROOT), sys.executable]),
                 ("abuse and limits", ["tests/test_abuse.py", BASE, str(ROOT)]),
                 ("queue under load", ["tests/test_load_queue.py", str(ROOT)]),
                 ("deleting and bulk actions", ["tests/test_delete.py"]),
@@ -67,7 +65,7 @@ def main() -> int:
                 ("finding the facecam in a gaming stream", ["tests/test_facecam.py"]),
                 ("fresh installs: ffmpeg, the speech model, AI errors", ["tests/test_tools.py"]),
                 ("the storage folder: full drive, open, move", ["tests/test_storage.py"]),
-                ("security: visitor address, email addresses, Google sign-in, prompts", ["tests/test_hardening.py"]),
+                ("security: visitor address, prompts", ["tests/test_hardening.py"]),
                 ("long logs, the machine monitor, failed recordings, admin day totals", ["tests/test_robustness.py"])]
         for name, args in runs:
             print(f"\n=== {name} ===", flush=True)

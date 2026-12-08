@@ -1,7 +1,6 @@
 """Alice web server. Run with:  python -m studio.server
 
-Public pages:  /  /login  /signup          The app:  /app  (signed-in users only)
-Everything under /api, /media and /oauth needs a session, except /api/auth/* and /api/public."""
+There is no sign-in. Whoever is at this machine opens the app and owns everything in it."""
 import hashlib
 import hmac
 import json
@@ -36,15 +35,11 @@ def _quiet(fn):
 
 app = FastAPI(title="Alice", docs_url=None, redoc_url=None, openapi_url=None)
 WEB = config.ROOT / "web"
-OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml",
-        "/signup", "/reset")     # the links on the landing page; both only redirect to /login
-PAGES = {"/": "landing.html", "/login": "auth.html",
-         "/privacy": "legal.html", "/terms": "legal.html", "/acceptable-use": "legal.html"}
 VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".ts", ".flv"}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
        "frame-src https://player.twitch.tv https://www.youtube-nocookie.com https://player.kick.com; "
-       "frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com")
+       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
 BOOT = f"{int(time.time()) % 100000:x}"     # part of every sync token, so pages reload their data after a restart
@@ -79,8 +74,8 @@ def _startup():
 
 # ================================================================ the gate: who is asking, and are they allowed
 class Gate:
-    """Runs before every request: finds the signed-in user, blocks what needs sign-in, blocks cross-site form
-    posts, caps upload size and adds security headers."""
+    """Runs before every request: finds whose data this is, blocks cross-site form posts, caps upload size and
+    adds security headers."""
 
     def __init__(self, app):
         self.inner = app
@@ -127,50 +122,44 @@ class Gate:
                         raise HTTPException(413, "That request is too large.")
                 return m
 
-        is_open = path in PAGES or any(path.startswith(p) for p in OPEN)
         admin_area = path == "/admin" or path.startswith(("/admin/", "/api/admin/"))
-        if config.ACCOUNTS:
-            cookie = req.cookies.get(auth.COOKIE, "")
-            user = auth._sess.get(auth._h(cookie)) if cookie and not admin_area else None      # remembered: no database, no thread hop
-            user = user[1] if user and time.time() - user[0] < auth.SESS_FOR else (
-                await run_in_threadpool(auth.user_for, cookie, admin_area) if cookie else None)
-        else:
-            # No sign-in: whoever opens the page is the owner. Because nothing else stands in the way, the page
-            # must have been asked for by its real address (a number, "localhost", or the address in settings),
-            # so another website cannot reach it through a made-up name that points at this machine.
-            if not _own_address(req.headers.get("host", "")):
-                return await deny(403, "Open Alice by its own address.")
-            if path == "/" or path == "/reset" or path.startswith("/auth/"):
-                return await deny(303, "", redirect="/app")
-            if path.startswith("/api/auth/") and path != "/api/auth/me":
-                return await deny(404, "Not Found")
+        # No sign-in: whoever opens the page is the owner. A session left over in the browser from an older
+        # copy of Alice still names its account; without one, the built-in owner is used.
+        #
+        # Because nothing else stands in the way, the page must have been asked for by its real address (a
+        # number, "localhost", or the address in settings), so another website cannot reach it through a
+        # made-up name that points at this machine.
+        if not _own_address(req.headers.get("host", "")):
+            return await deny(403, "Open Alice by its own address.")
+        cookie = req.cookies.get(auth.COOKIE, "")
+        user = await run_in_threadpool(auth.user_for, cookie) if cookie else None
+        if user is None:
             user = auth._local or await run_in_threadpool(auth.local_user)
         if admin_area:
-            # The admin area does not exist for anyone else: same "not found" whether signed out or a normal user.
+            # The admin area does not exist for a normal account.
             if not user or not user.is_admin:
                 return await deny(404, "Not Found")
             if method not in ("GET", "HEAD"):
                 # changes must come from our own pages: the browser has to say so, and it has to match
                 if not _from_here(req, must_say=True):
                     return await deny(403, "Cross-site requests are not allowed.")
-        if not user and not is_open:
-            if path == "/app" or path.startswith("/app/") or path == "/editor":
-                return await deny(401, "", redirect="/login")
-            return await deny(401, "Please sign in.")
-        if user and path in ("/login", "/signup") and not (path == "/login" and req.query_params.get("mode") == "forgot"):
-            # already signed in: the sign-in page has nothing to offer, except "I forgot my password" from Settings
+        if method in ("GET", "HEAD") and path in ("/login", "/signup", "/reset"):
+            # Old bookmarks and links land in the app, which no longer needs a sign-in.
+            return await deny(303, "", redirect="/app")
+        if method in ("GET", "HEAD") and path == "/":
+            # There is no front page to sign in through: opening Alice opens the app.
             return await deny(303, "", redirect="/app")
         scope.setdefault("state", {})["user"] = user
-        if user and path in ("/api/upload", "/api/upload/start") and method == "POST":
-            # decided before a single byte of the file is accepted: verified, has a free slot, has disk space
+        if path in ("/api/upload", "/api/upload/start") and method == "POST":
+            # decided before a single byte of the file is accepted: has a free slot, has disk space
             def allowed():
                 with ctx.as_user(user.id):
-                    _need_verified(); _job_slots(); _quota()                     # noqa: E702
+                    _job_slots(); _quota()                     # noqa: E702
             try:
                 await run_in_threadpool(allowed)
             except HTTPException as e:
                 return await deny(e.status_code, e.detail)
-        if user and path.startswith("/api/") and not auth.seen_recently(user.id):
+        if path.startswith("/api/") and not auth.seen_recently(user.id):
             await run_in_threadpool(auth.touch, user.id)
 
         unchanged = False
@@ -308,23 +297,18 @@ def _me(request: Request):
 
 
 def _admin(request: Request):
-    """The signed-in admin, read from the database for this very request. Anyone else gets "not found"."""
+    """The admin account for this request, read from the database. Anyone else gets "not found"."""
     u = getattr(request.state, "user", None)
     if not u or not u.is_admin or u.disabled:
         raise HTTPException(404)
     return u
 
 
-def _need_verified():
-    if not auth.is_verified(ctx.uid()):
-        raise HTTPException(403, "Confirm your email first. Enter the code we sent when you signed up, or ask for a new one from the banner at the top.")
-
-
 # ================================================================ pages
 def _page(name, shared=False):
     """A page. The browser keeps its copy and asks each time whether it has changed; when it has not, the answer
-    is a few bytes ("not modified") instead of the whole page again. Signed-in pages are never kept by anything
-    in between (a proxy or CDN), only by the person's own browser."""
+    is a few bytes ("not modified") instead of the whole page again. App pages are never kept by anything in
+    between (a proxy or CDN), only by the person's own browser."""
     return FileResponse(WEB / name, headers={"Cache-Control": ("public" if shared else "private") + ", no-cache"})
 
 
@@ -345,7 +329,7 @@ def landing():
 
 @app.get("/robots.txt")
 def robots():
-    return Response("User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /auth/\nDisallow: /reset\nDisallow: /media/\n"
+    return Response("User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /media/\n"
                     f"\nSitemap: {config.PUBLIC_URL}/sitemap.xml\n", media_type="text/plain",
                     headers={"Cache-Control": "public, max-age=86400"})
 
@@ -353,7 +337,7 @@ def robots():
 @app.get("/sitemap.xml")
 def sitemap():
     day = time.strftime("%Y-%m-%d")
-    pages = [("/", "1.0", "weekly"), ("/login", "0.4", "monthly"), ("/terms", "0.3", "yearly"),
+    pages = [("/", "1.0", "weekly"), ("/terms", "0.3", "yearly"),
              ("/privacy", "0.3", "yearly"), ("/acceptable-use", "0.2", "yearly")]
     body = "".join(f"<url><loc>{config.PUBLIC_URL}{u}</loc><lastmod>{day}</lastmod><changefreq>{c}</changefreq>"
                    f"<priority>{p}</priority></url>" for u, p, c in pages)
@@ -361,26 +345,9 @@ def sitemap():
                     + body + "</urlset>", media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.get("/login")
-def auth_page():
-    return _page("auth.html", shared=True)
-
-
-@app.get("/signup")
-def signup_page():
-    """One page does both: signing in and making an account are two tabs of /login."""
-    return RedirectResponse("/login?mode=signup", 303)
-
-
-@app.get("/reset")
-def reset_page():
-    """Forgotten passwords are handled on /login too, so an old bookmark still lands in the right place."""
-    return RedirectResponse("/login?mode=forgot", 303)
-
-
 LEGAL = {
     "privacy": ("Privacy Policy", "How Alice collects, uses and protects your data, including Google user data, cookies and your privacy rights."),
-    "terms": ("Terms of Service", "The terms for using Alice, the AI clipping tool for streams and videos: accounts, availability and liability."),
+    "terms": ("Terms of Service", "The terms for using Alice, the AI clipping tool for streams and videos: availability and liability."),
     "acceptable-use": ("Acceptable Use Policy", "What you may and may not do with Alice, the AI stream clipping tool."),
 }
 
@@ -441,7 +408,7 @@ def healthz():
 def brand(name: str):
     if not re.fullmatch(r"[\w\-]+\.(svg|png|ico|webp|jpg|mp4)", name) or not (WEB / "brand" / name).is_file():
         raise HTTPException(404)
-    return FileResponse(WEB / "brand" / name, headers={"Cache-Control": "public, max-age=604800, stale-while-revalidate=86400"})
+    return FileResponse(WEB / "brand" / name, headers={"Cache-Control": "public, no-cache"})
 
 
 @app.get("/assets/{name}")
@@ -453,189 +420,7 @@ def asset(name: str):
 
 @app.get("/favicon.ico")
 def favicon():
-    return RedirectResponse("/brand/alice-favicon.png", 308)
-
-
-# ================================================================ sign up, sign in, sign out
-@app.get("/api/public")
-def public_config():
-    from . import mailer
-    return {"google": auth.google_ready(), "mail": mailer.ready(), "verify_email": config.VERIFY_EMAIL}
-
-
-def _signed_in(request: Request, user, first: bool, redirect=None):
-    token = auth.start_session(user.id, _ip(request), request.headers.get("user-agent", ""))
-    resp = RedirectResponse(redirect, 303) if redirect else JSONResponse({"user": auth.public(user)})
-    resp.set_cookie(**auth.cookie_args(token))
-    return resp
-
-
-def _show_code(request: Request) -> bool:
-    """True only on a local copy of Alice that has no mail service: there the code is shown on the page and
-    printed in the server window instead of pretending an email went out. Never true on a real site."""
-    from . import mailer
-    return not mailer.ready() and not config.HTTPS and _ip(request) in ("127.0.0.1", "::1")
-
-
-@app.post("/api/auth/signup")
-def signup(request: Request, body: dict = Body(...)):
-    email = str(body.get("email", "")).strip().lower()[:254]
-    try:
-        auth.throttle("signup-ip:" + _ip(request), 20, 3600)
-        auth.throttle("signup:" + email, 5, 3600)
-        user, first = auth.signup(email, str(body.get("password", "")), str(body.get("name", "")))
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    if config.VERIFY_EMAIL and not auth.is_verified(user.id):
-        # No session until the code is entered. That same step proves the address is really theirs.
-        from . import mailer
-        try:
-            code = auth.send_otp(user.email, "signup")
-        except auth.AuthError:
-            code = ""
-        return JSONResponse({"verify_required": True, "email": user.email, "mail_ready": mailer.ready(),
-                             "code": code if _show_code(request) else "", "resend_in": auth.OTP_RESEND}, 202)
-    return _signed_in(request, user, first)
-
-
-@app.post("/api/auth/verify-otp")
-def verify_signup_code(request: Request, body: dict = Body(...)):
-    """The code from the sign-up email. Entering it confirms the address and signs the person in."""
-    email = str(body.get("email", "")).strip().lower()[:254]
-    try:
-        auth.throttle("verify-ip:" + _ip(request), 20, 900)
-        auth.throttle(f"verify:{email}:{_ip(request)}", 10, 900)
-        auth.verify_otp(email, str(body.get("code", "")), "signup")
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    user = auth.by_email(email)
-    if not user or user.disabled:
-        raise HTTPException(400, "That code has expired or is not right. Ask for a new one.")
-    auth.mark_verified(user.id)
-    return _signed_in(request, auth.get_user(user.id), False)
-
-
-@app.post("/api/auth/resend-otp")
-def resend_otp(request: Request, body: dict = Body(default={})):
-    email = str(body.get("email", "")).strip().lower()[:254]
-    purpose = "reset" if str(body.get("purpose", "signup")) == "reset" else "signup"
-    from . import mailer
-    try:
-        auth.throttle("resend-ip:" + _ip(request), 20, 3600)
-        auth.throttle(f"resend:{purpose}:{email}", 5, 900)
-        code = auth.resend_otp(email, purpose)
-    except auth.AuthError as e:
-        raise HTTPException(429, str(e))
-    # A reset answer never says whether the address has an account. A sign-up one may, because the account was
-    # made a moment earlier in this same browser.
-    if purpose == "reset" or not code:
-        return {"sent": True, "mail_ready": mailer.ready(), "resend_in": auth.otp_wait(email, purpose) or auth.OTP_RESEND}
-    return {"sent": True, "mail_ready": mailer.ready(), "code": code if _show_code(request) else "",
-            "resend_in": auth.OTP_RESEND}
-
-
-@app.post("/api/auth/resend-verification")
-def resend_verification(request: Request, body: dict = Body(default={})):
-    """The older name for the same thing: another confirmation code."""
-    return resend_otp(request, body)
-
-
-@app.get("/auth/verify")
-def verify_email(request: Request, t: str = ""):
-    try:
-        uid = auth.verify_link(t)
-    except auth.AuthError as e:
-        return RedirectResponse("/login?verify_error=" + quote(str(e)), status_code=303)
-    user = auth.get_user(uid)
-    if user and not user.disabled:
-        return _signed_in(request, user, False, redirect="/app?verified=1")
-    return RedirectResponse("/login?verified=1", status_code=303)
-
-
-@app.post("/api/auth/forgot")
-def forgot_password(request: Request, body: dict = Body(...)):
-    from . import mailer
-    email = str(body.get("email", "")).strip().lower()[:254]
-    try:
-        auth.throttle("forgot-ip:" + _ip(request), 10, 3600)
-        auth.throttle("forgot:" + email, 3, 3600)
-    except auth.AuthError as e:
-        raise HTTPException(429, str(e))
-    code = auth.forgot(email)
-    # The same answer whether or not the account exists. On a local copy with no mail service the code is shown,
-    # so a forgotten password can still be tested without a mail server.
-    return {"ok": True, "mail_ready": mailer.ready(), "code": code if _show_code(request) else "",
-            "resend_in": auth.otp_wait(email, "reset") or auth.OTP_RESEND}
-
-
-@app.post("/api/auth/verify-reset")
-def verify_reset_code(request: Request, body: dict = Body(...)):
-    """Check the reset code. A correct one returns a short-lived ticket for choosing the new password, so the
-    code itself is used once and is not sent back with the new password."""
-    email = str(body.get("email", "")).strip().lower()[:254]
-    try:
-        auth.throttle("reset-verify-ip:" + _ip(request), 20, 900)
-        auth.throttle(f"reset-verify:{email}:{_ip(request)}", 10, 900)
-        auth.verify_otp(email, str(body.get("code", "")), "reset")
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    user = auth.by_email(email)
-    if not user or user.disabled:
-        raise HTTPException(400, "That code has expired or is not right. Ask for a new one.")
-    return {"ticket": auth._make_link(user.id, "reset", 10 * 60)}
-
-
-@app.post("/api/auth/reset")
-def reset_password(request: Request, body: dict = Body(...)):
-    """Set the new password with the ticket from verify-reset (or an older reset link). Every other session is
-    signed out, and this browser is signed in."""
-    try:
-        auth.throttle("reset-ip:" + _ip(request), 20, 3600)
-        user = auth.reset_password(str(body.get("token", "")), str(body.get("password", "")))
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    return _signed_in(request, user, False)
-
-
-@app.post("/api/auth/login")
-def login(request: Request, body: dict = Body(...)):
-    email = str(body.get("email", ""))
-    try:
-        auth.throttle("login-ip:" + _ip(request), 30, 600)
-        auth.throttle(f"login:{email.strip().lower()[:254]}:{_ip(request)}", 8, 600)
-        auth.throttle("login:" + email.strip().lower()[:254], 60, 600)
-        user = auth.login(email, str(body.get("password", "")))
-    except auth.NotVerified as e:
-        from . import mailer
-        return JSONResponse({"detail": str(e), "verify_required": True, "email": email.strip().lower(),
-                             "mail_ready": mailer.ready()}, 403)
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    return _signed_in(request, user, False)
-
-
-@app.post("/api/auth/logout")
-def logout(request: Request):
-    auth.end_session(request.cookies.get(auth.COOKIE, ""))
-    resp = JSONResponse({"ok": True})
-    resp.delete_cookie(auth.COOKIE, path="/")
-    return resp
-
-
-@app.post("/api/auth/logout-all")
-def logout_everywhere(request: Request):
-    u = _me(request)
-    if not u:
-        raise HTTPException(401, "Please sign in.")
-    auth.logout_all(u.id)
-    resp = JSONResponse({"ok": True})
-    resp.delete_cookie(auth.COOKIE, path="/")
-    return resp
-
-
-@app.get("/api/auth/me")
-def me(request: Request):
-    return {"user": auth.public(_me(request)) if _me(request) else None}
+    return RedirectResponse("/brand/alice-favicon.png?v=2", 308)
 
 
 # ---------------------------------------------------------------- saved progress (the editor saves itself here)
@@ -773,7 +558,6 @@ def publish_saved(jid: str, cid: str):
 
 @app.post("/api/publish/{jid}/{cid}")
 def publish_make(jid: str, cid: str, body: dict = Body(...)):
-    _need_verified()
     job = jobs.get(jid)
     clip = next((c for c in job["clips"] if c["id"] == cid), None) if job else None
     if not clip or clip.get("status") != "done":
@@ -811,49 +595,13 @@ def publish_save(jid: str, cid: str, body: dict = Body(...)):
     return {"package": publish.save(pkg)}
 
 
-@app.post("/api/auth/password")
-def change_password(request: Request, body: dict = Body(...)):
-    if not _me(request):
-        raise HTTPException(401, "Please sign in.")
-    try:
-        auth.throttle("pw:" + _me(request).id, 6, 600)
-        auth.change_password(_me(request).id, str(body.get("current", "")), str(body.get("new", "")),
-                             keep_token=request.cookies.get(auth.COOKIE, ""))
-    except auth.AuthError as e:
-        raise HTTPException(400, str(e))
-    return {"ok": True}
-
-
-@app.get("/auth/google/start")
-def google_start(next: str = "/app"):
-    if not auth.google_ready():
-        raise HTTPException(404)
-    url, state = auth.google_url(next)
-    resp = RedirectResponse(url)
-    # the sign-in can only be finished by the browser that started it
-    resp.set_cookie("g_state", state, max_age=900, httponly=True, samesite="lax", secure=config.HTTPS, path="/auth/google")
-    return resp
-
-
-@app.get("/auth/google/callback")
-def google_callback(request: Request, code: str = "", state: str = "", error: str = ""):
-    if error or not code or not state or not hmac.compare_digest(request.cookies.get("g_state", ""), state):
-        return RedirectResponse("/login?error=google", 303)
-    try:
-        auth.throttle("google:" + _ip(request), 30, 600)
-        user, first, nxt = auth.google_finish(code, state)
-    except auth.AuthError:
-        return RedirectResponse("/login?error=google", 303)
-    return _signed_in(request, user, first, redirect=nxt)
-
-
 # ================================================================ app status
 @app.get("/api/status")
 def status(request: Request):
     from . import notices
     from . import updates
     me_ = _me(request)
-    return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
+    return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
             "tour": not accounts.settings()["tour_done"],
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS,
@@ -988,7 +736,6 @@ def link_preview(request: Request, url: str = ""):
 
 @app.post("/api/jobs")
 def create_from_link(body: dict = Body(...)):
-    _need_verified()
     _quota()
     _throttle("newjob:" + ctx.uid(), 30, 600)
     url = str(body.get("url", "")).strip()[:500]
@@ -1018,7 +765,6 @@ def create_from_link(body: dict = Body(...)):
 
 @app.post("/api/upload")
 def create_from_file(file: UploadFile = File(...), options: str = Form("{}"), creator: str = Form("")):
-    _need_verified()
     _job_slots()
     name = re.sub(r"[^\w.\- ]", "_", Path(file.filename or "video.mp4").name)[:120]
     ext = Path(name).suffix.lower()
@@ -1097,7 +843,6 @@ def _up_get(upid: str) -> dict:
 
 @app.post("/api/upload/start")
 def upload_start(body: dict = Body(...)):
-    _need_verified()
     _job_slots()
     _quota()
     _throttle("upstart:" + ctx.uid(), 30, 600)
@@ -1166,7 +911,6 @@ async def upload_part(request: Request, upid: str, n: int):
 @app.post("/api/upload/{upid}/finish")
 def upload_finish(upid: str):
     meta = _up_get(upid)
-    _need_verified()
     d = _up_root() / f"up-{upid}"
     with _up_lock:                                    # two "finish" calls for one upload make one video, not two
         if not (d / "meta.json").is_file():
@@ -1286,22 +1030,6 @@ def delete_creator(cid: str):
     return r
 
 
-@app.post("/api/account/delete")
-def delete_my_account(request: Request, body: dict = Body(...)):
-    """Deletes the signed-in account and everything in it. The page asks for the email to be typed, so it cannot
-    happen by a stray click or a request the person did not mean to make."""
-    me_ = _me(request)
-    if str(body.get("confirm") or "").strip().lower() != me_.email.lower():
-        raise HTTPException(400, "Type your email address exactly to confirm.")
-    try:
-        account.delete_account(me_.id)
-    except account.Busy as e:
-        raise HTTPException(409, str(e))
-    resp = JSONResponse({"ok": True})
-    resp.delete_cookie(auth.cookie_args("x")["key"], path="/")
-    return resp
-
-
 @app.get("/media/{jid}/{name}")
 def media_file(jid: str, name: str, download: int = 0):
     if not re.fullmatch(r"[\w\-]+\.(mp4|jpg)", name):
@@ -1326,33 +1054,6 @@ def _channel_ok(body: dict):
     for ch in links:
         if ch and not media.site_allowed(live.normalize(ch)):
             raise HTTPException(400, "Channel links must be from YouTube, Twitch or Kick.")
-
-
-@app.get("/api/admin/email-preview")
-def email_preview(request: Request, kind: str = "verify"):
-    """What account emails look like, for admins."""
-    from . import mailer
-    _admin(request)
-    if kind == "reset":
-        page = mailer.preview("Reset your password", "Someone asked to reset the password for this Alice account. If that was you, enter this code in the Alice tab you have open.",
-                              "Open Alice and enter the code", config.PUBLIC_URL + "/login",
-                              "The code lasts 10 minutes and works once. If you didn't ask to reset your password, ignore this email and your password stays the same.")
-    else:
-        page = mailer.preview()
-    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
-
-
-@app.post("/api/admin/test-email")
-def test_email(request: Request):
-    """Send the confirm-email template to the admin, to check the email service works."""
-    from . import mailer
-    me_ = _admin(request)
-    if not mailer.ready():
-        raise HTTPException(400, "No email service is set up yet. Add the PEAKCUT_SMTP settings to .env first.")
-    mailer.send(me_.email, "Alice test email", "Your emails are working",
-                "This is a test from your Alice server. Account emails like this one will now reach people.",
-                "Open Alice", config.PUBLIC_URL + "/app", "You can ignore this message.")
-    return {"sent_to": me_.email}
 
 
 @app.post("/api/feedback")
@@ -1482,7 +1183,6 @@ def edit_creator(cid: str, body: dict = Body(...)):
 
 @app.post("/api/creators/{cid}/live")
 def go_live(cid: str, body: dict = Body(default={})):
-    _need_verified()
     try:
         c = creators.get(cid)
     except ValueError:
@@ -1554,6 +1254,7 @@ def ai_put(request: Request, body: dict = Body(...)):
                           verify=bool(body.get("verify")))
         except (ValueError, TypeError) as e:
             raise HTTPException(400, str(e))
+    ai.clear_problem()
     usage.forget_all()
     ctx.bump()
     return out
@@ -1756,7 +1457,6 @@ def apps_put(request: Request, body: dict = Body(...)):
 
 @app.post("/api/posts")
 def add_posts(body: dict = Body(...)):
-    _need_verified()
     job = jobs.get(str(body.get("job")))
     clip = next((c for c in job["clips"] if c["id"] == body.get("clip")), None) if job else None
     if not clip or clip.get("status") != "done":
@@ -1816,62 +1516,19 @@ def test_alert():
     return {"ok": True}
 
 
-# ================================================================ admin (only accounts marked as admin in the database)
+# ================================================================ admin
 # The gate above already answers "not found" to everyone else; each route checks again so neither can be forgotten.
-def _uid_ok(uid: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9_]{6,40}", uid):
-        raise HTTPException(404)
-    return uid
-
-
 @app.get("/api/admin/overview")
 def admin_overview(request: Request):
     _admin(request)
     return admins.overview()
 
 
-@app.get("/api/admin/users/{uid}")
-def admin_user(request: Request, uid: str):
-    _admin(request)
-    try:
-        return admins.user_detail(_uid_ok(uid))
-    except admins.Refused as e:
-        raise HTTPException(e.status, str(e))
-
-
-@app.post("/api/admin/users/{uid}/disabled")
-def admin_disable(request: Request, uid: str, body: dict = Body(...)):
-    me_ = _admin(request)
-    try:
-        return admins.set_disabled(me_, _uid_ok(uid), body.get("disabled"))
-    except admins.Refused as e:
-        raise HTTPException(e.status, str(e))
-
-
-@app.post("/api/admin/users/{uid}/delete")
-def admin_delete_user(request: Request, uid: str, body: dict = Body(...)):
-    me_ = _admin(request)
-    target = auth.get_user(_uid_ok(uid))
-    if not target:
-        raise HTTPException(404, "No such account")
-    if target.id == me_.id:
-        raise HTTPException(400, "You can't delete your own account from here.")
-    if str(body.get("confirm") or "").strip().lower() != target.email.lower():
-        raise HTTPException(400, "Type the account's email address exactly to confirm.")
-    try:
-        account.delete_account(target.id)
-    except account.Busy as e:
-        raise HTTPException(409, str(e))
-    with db.engine.begin() as c:
-        admins._log(c, me_.id, "delete", target.id, "account deleted")
-    return {"ok": True}
-
-
 def main():
     print(f"\n  Alice is running:  {config.PUBLIC_URL}\n")
-    if not config.ACCOUNTS and (config.HTTPS or config.HOST not in ("127.0.0.1", "localhost", "::1")):
-        print("  Sign-in is off, so anyone who can reach this address can use Alice and its AI key.\n"
-              "  On a server other people can reach, set PEAKCUT_ACCOUNTS=1 in .env.\n", flush=True)
+    if config.HTTPS or config.HOST not in ("127.0.0.1", "localhost", "::1"):
+        print("  Anyone who can reach this address can use Alice and its AI key.\n"
+              "  Only run it on a network you trust, or put a password in front of it.\n", flush=True)
     if config.env("PEAKCUT_AUTO_RELOAD") == "1":
         # restart by itself whenever the server code changes (pages in web/ never need a restart)
         uvicorn.run("studio.server:app", host=config.HOST, port=config.PORT, log_level="warning", backlog=4096, reload=True,

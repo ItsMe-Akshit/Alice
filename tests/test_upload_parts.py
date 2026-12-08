@@ -21,25 +21,11 @@ sys.path.insert(0, os.getcwd())
 
 import sqlalchemy as sa                        # noqa: E402
 
-from studio import auth, db                    # noqa: E402
+from studio import db                          # noqa: E402
 
 db.init()
 
-
-def user(email):
-    """Sign up, confirm the address (the test server sends no email), then sign in."""
-    c = httpx.Client(base_url=B, headers={"Origin": B}, timeout=120)
-    r = c.post("/api/auth/signup", json={"email": email, "password": "test-pass-123", "name": "U"})
-    assert r.status_code == 202, r.text
-    with db.engine.connect() as cn:
-        uid = cn.execute(sa.select(db.users.c.id).where(db.users.c.email == email)).scalar()
-    auth.mark_verified(uid)
-    r = c.post("/api/auth/login", json={"email": email, "password": "test-pass-123"})
-    assert r.status_code == 200, r.text
-    return c
-
-
-a, b = user("pieces-a@example.com"), user("pieces-b@example.com")
+a = httpx.Client(base_url=B, headers={"Origin": B}, timeout=120)
 st = a.get("/api/status").json()
 part_mb = st["upload_part_mb"]
 data = os.urandom(int(part_mb * 1024 * 1024 * 2.4))            # two full pieces and a shorter last one
@@ -49,7 +35,6 @@ s = a.post("/api/upload/start", json={"name": "big video.mp4", "size": len(data)
 check("a big file is split into pieces", s.get("parts") == 3, str(s))
 part = s["part"]
 piece = lambda i: data[i * part:(i + 1) * part]                # noqa: E731
-check("someone else cannot add to my upload", b.put(f"/api/upload/{s['id']}/0", content=piece(0), headers=H).status_code == 404)
 check("a piece of the wrong size is refused", a.put(f"/api/upload/{s['id']}/0", content=piece(0)[:-5], headers=H).status_code == 400)
 check("a piece number that does not exist is refused", a.put(f"/api/upload/{s['id']}/9", content=b"x", headers=H).status_code == 400)
 for i in (2, 0):
@@ -58,7 +43,6 @@ r = a.post(f"/api/upload/{s['id']}/finish", json={})
 check("joining before every piece has arrived is refused", r.status_code == 409)
 a.put(f"/api/upload/{s['id']}/1", content=piece(1), headers=H)
 a.put(f"/api/upload/{s['id']}/1", content=piece(1), headers=H)   # sent again after a retry: still one piece
-check("someone else cannot finish my upload", b.post(f"/api/upload/{s['id']}/finish", json={}).status_code == 404)
 r = a.post(f"/api/upload/{s['id']}/finish", json={})
 job = r.json()
 check("the pieces are joined into a video", r.status_code == 200 and bool(job.get("id")), r.text[:120])
@@ -68,12 +52,11 @@ if data_dir and job.get("id"):
     src = list(Path(data_dir).glob(f"users/*/jobs/{job['id']}/source.mp4"))
     check("the file arrived byte for byte", bool(src) and hashlib.sha256(src[0].read_bytes()).hexdigest() == hashlib.sha256(data).hexdigest())
     check("no pieces are left behind", not list(Path(data_dir).glob("tmp/uploads/up-*")))
-check("someone else does not see my video", all(j["id"] != job.get("id") for j in b.get("/api/jobs").json()))
 limit = st["max_upload_mb"] * 1024 * 1024
 check("a file over the limit is refused before anything is sent", a.post("/api/upload/start", json={"name": "x.mp4", "size": limit + 1}).status_code == 413)
 check("a file that is not a video is refused", a.post("/api/upload/start", json={"name": "x.exe", "size": 5000}).status_code == 400)
 check("a made-up size is refused", a.post("/api/upload/start", json={"name": "x.mp4", "size": -4}).status_code == 400)
-check("without signing in nothing can be started", httpx.post(B + "/api/upload/start", json={"name": "x.mp4", "size": 10}, headers={"Origin": B}).status_code == 401)
+check("an upload from another website is refused", httpx.post(B + "/api/upload/start", json={"name": "x.mp4", "size": 10}, headers={"Origin": "https://evil.example"}).status_code == 403)
 big = a.put(f"/api/upload/{'0' * 24}/0", content=b"x" * ((part_mb + 9) * 1024 * 1024), headers=H)
 check("an oversized request to the pieces address is cut off", big.status_code == 413, str(big.status_code))
 c = a.post("/api/upload/start", json={"name": "y.mp4", "size": 1000}).json()

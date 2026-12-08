@@ -7,8 +7,7 @@ PeakCut runs as three containers on one Linux server: the app, PostgreSQL, and C
 - A Linux server with Docker. Clipping is CPU work: plan on **8+ CPU cores, 16 GB RAM and 200+ GB of disk** if
   several people will use it. Transcription runs at roughly 10x real time per video on 4 cores.
 - A domain name pointing at the server (an `A` record).
-- An AI key (see "Choose your AI" in the README). Optional: a Google "Web application" OAuth client, and an SMTP
-  service for emails.
+- An AI key (see "Choose your AI" in the README). Optional: a Google "Web application" OAuth client for YouTube.
 
 ## Steps
 
@@ -17,12 +16,10 @@ PeakCut runs as three containers on one Linux server: the app, PostgreSQL, and C
    `COMPOSE_PROFILES=own-https` if the server is PeakCut's alone. Put key files, if you use files, in `./secrets/`.
 3. `docker compose up -d --build`
    The first start downloads the speech model (about 480 MB) and creates the database tables.
-4. Open `https://your-domain` and sign up. With Docker, accounts are on (`PEAKCUT_ACCOUNTS=1`), so everyone signs in.
-   Every new account is a normal user.
-5. Make yourself an admin, on the server: `docker compose exec app python -m studio.admin grant you@example.com`
-   The admin dashboard is then at `https://your-domain/admin`. It answers "not found" for everyone who is not an
-   admin, and no page or web request can make someone an admin: only that command can.
-6. Sign in as that admin, open **Settings, AI**, and add your AI key there (or put it in `.env`).
+4. Open `https://your-domain`. There is no sign-in: the site opens straight into the dashboard.
+5. The admin dashboard is at `https://your-domain/admin`. The one owner is always an admin; no page or web request
+   can make anyone else one.
+6. Open **Settings, AI**, and add your AI key there (or put it in `.env`).
 
 ## Connecting YouTube, Instagram and TikTok
 
@@ -42,25 +39,18 @@ them in `.env`, see `.env.example`). The redirect address to register is shown i
 
 Instagram and TikTok only accept https redirect addresses.
 
-## Google setup (sign-in and YouTube)
+## Google setup (YouTube)
 
-In Google Cloud, create an OAuth client of type **Web application** with these redirect URIs:
+In Google Cloud, create an OAuth client of type **Web application** with this redirect URI:
 
-- `https://your-domain/auth/google/callback`
 - `https://your-domain/oauth/youtube/callback`
 
 Enable **YouTube Data API v3** in the same project. Posting publicly to YouTube needs Google's API audit;
 until then uploads from the API stay private.
 
-## Email
-
-Set the `PEAKCUT_SMTP_*` lines and `PEAKCUT_MAIL_FROM` to send password-reset and confirmation emails through any
-SMTP service. On a public site also set `PEAKCUT_VERIFY_EMAIL=1`, so people confirm their address before clipping.
-Without SMTP on an HTTPS site, no reset emails can be sent.
-
 ## Good to know
 
-- **Data**: everything lives in two Docker volumes, `pgdata` (accounts, AI usage) and `data` (videos, clips).
+- **Data**: everything lives in two Docker volumes, `pgdata` (settings and AI usage) and `data` (videos, clips).
   Back both up. `docker compose exec db pg_dump -U peakcut peakcut > backup.sql` dumps the database.
 - **Capacity**: `PEAKCUT_JOB_WORKERS` is how many videos are processed at once; `PEAKCUT_MAX_LIVE` is how many live
   streams are recorded at once. Raise them only as far as the CPU allows.
@@ -71,8 +61,8 @@ Without SMTP on an HTTPS site, no reset emails can be sent.
   few minutes and says so; uploads and Twitch or Kick links keep working.
 - **Updates**: `git pull && docker compose up -d --build`. A restart pauses videos in progress (they pick up
   where they stopped) and live recordings (clips already found are finished from the saved stream).
-- **Open sign-up**: anyone who can reach the site can make an account and use your AI key. On a public address,
-  keep the limits in `.env` sensible, or put the site behind your own access control.
+- **No sign-in**: anyone who can reach the site can use it and your AI key. On a public address, put it behind your
+  own access control (a VPN, or a web server with authentication) and keep the limits in `.env` sensible.
 
 ## A server that already runs other sites
 

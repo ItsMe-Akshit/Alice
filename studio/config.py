@@ -155,14 +155,8 @@ PORT = int(env("PEAKCUT_PORT") or "8765")
 PUBLIC_URL = (env("PEAKCUT_PUBLIC_URL") or f"http://127.0.0.1:{PORT}").rstrip("/")   # e.g. https://peakcut.com
 HTTPS = PUBLIC_URL.startswith("https://")
 SESSION_DAYS = int(env("PEAKCUT_SESSION_DAYS", "30"))
-# Accounts are off by default: Alice opens straight into the dashboard, with no sign-in, which is what you want
-# on your own computer. On a server that other people can reach, set PEAKCUT_ACCOUNTS=1: everyone then signs up
-# and signs in, and each person only sees their own videos.
-ACCOUNTS = env("PEAKCUT_ACCOUNTS", "0") == "1"
-# On a fresh site with no accounts at all, the very first person to sign up can own the instance (and its AI key).
-# Off by default: on a public server, grant admin by hand with `python -m studio.admin grant <email>`.
-FIRST_USER_ADMIN = env("PEAKCUT_FIRST_USER_ADMIN", "0") == "1"
-# The two buttons along the top of the dashboard: the project's code, and where to follow its maker (feedback goes
+# There is no sign-in. Alice opens straight into the dashboard for whoever is at the machine, and one built-in
+# owner holds everything. The two buttons along the top of the dashboard: the project's code, and where to follow its maker (feedback goes
 # there too). Set either to an empty value to hide that button, or point them at your own pages in a fork.
 REPO_URL = env("PEAKCUT_REPO_URL", "https://github.com/ItsMe-Akshit/Alice").strip()
 FOLLOW_URL = env("PEAKCUT_FOLLOW_URL", "https://github.com/ItsMe-Akshit/Alice").strip()
@@ -213,21 +207,10 @@ def ai_ready() -> bool:
     return ai.ready()
 
 
-# ---------------------------------------------------------------- account emails (see mailer.py)
-SMTP_HOST = env("PEAKCUT_SMTP_HOST", "")
-SMTP_PORT = int(env("PEAKCUT_SMTP_PORT", "587"))
-SMTP_USER = env("PEAKCUT_SMTP_USER", "")
-MAIL_FROM = env("PEAKCUT_MAIL_FROM", "")
+# ---------------------------------------------------------------- the legal pages
 CONTACT_EMAIL = env("PEAKCUT_CONTACT_EMAIL", "")
 LEGAL_NAME = env("PEAKCUT_LEGAL_NAME", "")            # the business that runs Alice, for the legal pages
 LEGAL_COUNTRY = env("PEAKCUT_LEGAL_COUNTRY", "")      # whose law applies, for the terms
-# Cloudflare Email Service (the REST API, or SMTP to smtp.mx.cloudflare.net). Both need a domain onboarded in
-# Cloudflare and an API token with "Email Sending: Edit".
-CLOUDFLARE_ACCOUNT = env("PEAKCUT_CLOUDFLARE_ACCOUNT_ID", "").strip()
-CLOUDFLARE_API = env("PEAKCUT_CLOUDFLARE_API_URL", "https://api.cloudflare.com/client/v4").rstrip("/")
-# Set to 0 only if you really want sign-in without proving the address. On any site other people can reach,
-# leaving this on is what keeps someone from using an address they do not own.
-VERIFY_EMAIL = env("PEAKCUT_VERIFY_EMAIL", "1" if ACCOUNTS else "0") == "1"
 
 
 # ---------------------------------------------------------------- trend data for hashtags (see publish.py)
@@ -238,15 +221,7 @@ TRENDS_URL = env("PEAKCUT_TRENDS_URL", "")                    # any service that
 TRENDS_REGION = env("PEAKCUT_TRENDS_REGION", "US")            # two-letter country code for the chart
 
 
-def smtp_password() -> str:
-    return _secret("PEAKCUT_SMTP_PASSWORD", "PEAKCUT_SMTP_PASSWORD_FILE", r"\S{4,}")
-
-
-def cloudflare_token() -> str:
-    return _secret("PEAKCUT_CLOUDFLARE_API_TOKEN", "PEAKCUT_CLOUDFLARE_API_TOKEN_FILE", r"\S{8,}")
-
-
-# ---------------------------------------------------------------- Google (sign in with Google, and connecting YouTube)
+# ---------------------------------------------------------------- Google (connecting YouTube)
 def google_client() -> tuple:
     """(client id, client secret). Either GOOGLE_CLIENT_ID/SECRET, or GOOGLE_CLIENT_FILE = the JSON Google lets you download."""
     return _keep("google", _read_google_client)

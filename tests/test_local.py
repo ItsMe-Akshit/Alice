@@ -1,12 +1,12 @@
-"""With accounts off (the default): no sign-in, and the AI key is set from the dashboard. Runs against the code
-directly, with its own empty data folder and the network replaced: nothing outside it is touched."""
+"""Alice has no sign-in: the app opens for its one owner, and the AI key is set from the dashboard. Runs against the
+code directly, with its own empty data folder and the network replaced: nothing outside it is touched."""
 import json
 import os
 import sys
 import tempfile
 
 os.environ["PEAKCUT_DATA"] = tempfile.mkdtemp(prefix="pc-local-")
-os.environ.update(DATABASE_URL="", PEAKCUT_ACCOUNTS="0", PEAKCUT_AI_PROVIDER="gemini", PEAKCUT_AI_MODELS="", PEAKCUT_AI_KEY="",
+os.environ.update(DATABASE_URL="", PEAKCUT_AI_PROVIDER="gemini", PEAKCUT_AI_MODELS="", PEAKCUT_AI_KEY="",
                   PEAKCUT_AI_KEY_FILE="", PEAKCUT_AI_BASE_URL="", PEAKCUT_AI_LOCAL="0", PEAKCUT_PUBLIC_URL="http://127.0.0.1:8765")
 sys.path.insert(0, ".")
 from fastapi.testclient import TestClient  # noqa: E402
@@ -29,14 +29,14 @@ def check(name, got, want=True):
 # ---- no sign-in anywhere
 check("the dashboard opens with no sign-in", c.get("/app").status_code, 200)
 check("the front page goes straight to the dashboard", (c.get("/").status_code, c.get("/").headers.get("location")), (303, "/app"))
-check("the sign-in page goes to the dashboard", (c.get("/login").status_code, c.get("/signup").status_code, c.get("/reset").status_code), (303, 303, 303))
+check("the old sign-in, signup and reset pages go to the dashboard", (c.get("/login").status_code, c.get("/signup").status_code, c.get("/reset").status_code), (303, 303, 303))
 st = c.get("/api/status").json()
-check("the page is told there are no accounts", st["accounts"], False)
+check("the page is not told about accounts", "accounts" in st, False)
 check("there is one owner, who may do everything", (st["user"]["is_admin"], st["user"]["name"]), (True, "You"))
 check("nobody can make an account", c.post("/api/auth/signup", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
 check("...or sign in", c.post("/api/auth/login", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
 check("the owner's things work", c.post("/api/creators", json={"name": "Someone"}, headers=ORIGIN).status_code, 200)
-check("the owner cannot delete themself", c.post("/api/account/delete", json={"confirm": st["user"]["email"]}, headers=ORIGIN).status_code, 409)
+check("there is no account to delete", c.post("/api/account/delete", json={"confirm": st["user"]["email"]}, headers=ORIGIN).status_code, 404)
 
 # ---- with no sign-in, the address and the sender still have to be right
 check("our own page is believed even when the address in between was rewritten",

@@ -21,8 +21,8 @@ creator's live stream and clip the highlights while the stream is still running.
 - **Workspaces per creator.** Channels, clip settings, posting rules and an activity log for each creator you clip.
 - **Posting.** Connect YouTube, Instagram and TikTok in one click, then queue or auto-post finished clips, with
   spacing and daily caps (see [DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok) for the one-time setup).
-- **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server, switch accounts on
-  (`PEAKCUT_ACCOUNTS=1`) for email or Google sign-in and an admin dashboard.
+- **No sign-in at all.** Opening Alice opens the dashboard. Whoever can reach it on this computer can use it, so
+  keep it on your own machine or behind your own access control.
 - **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a local model through Ollama, or anything that
   speaks the OpenAI chat format. No key at all also works: clips are then picked by loudness.
 
@@ -112,38 +112,30 @@ Everything is set through environment variables, normally in a `.env` file next 
 | Setting | What it is for |
 |---|---|
 | `PEAKCUT_AI_PROVIDER`, `PEAKCUT_AI_MODELS`, `PEAKCUT_AI_KEY` | The AI that picks clips and writes titles (or set it in the dashboard) |
-| `PEAKCUT_ACCOUNTS` | `1` makes everyone sign in. Use it on any server other people can reach |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: Sign in with Google, and connecting YouTube |
-| `PEAKCUT_SMTP_*`, `PEAKCUT_MAIL_FROM` | Optional: confirmation and password emails |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: connecting YouTube |
 | `PEAKCUT_DATA` | Where videos, clips and the database are kept (default `./data`) |
 
 `.env`, the `secrets/` folder and all user data are ignored by git. Keep keys there, never in the code.
 
 ## Admins
 
-This only matters with accounts switched on (`PEAKCUT_ACCOUNTS=1`); without them you are the owner and can do
-everything. An account is an admin only when the database says so. No email address is special in the code and no web request
-can change a role. Do it on the machine that runs Alice:
-
-```bash
-python -m studio.admin grant you@example.com
-```
-
-`revoke` and `list` work the same way. The admin dashboard is at `/admin` and answers "not found" to everyone else.
+The one owner is always an admin, so `/admin` opens for it and for nobody else. There is no way to grant or revoke
+it: an older database's oldest account is promoted on first start, and the admin pages never change a role. The
+dashboard shows AI usage, server status, feedback and recent work.
 
 ## How it is built
 
 | Part | What it is |
 |---|---|
-| `studio/` | The server: FastAPI, the clip pipeline, live recording, accounts |
+| `studio/` | The server: FastAPI, the clip pipeline, live recording |
 | `studio/ai.py` | The only file that talks to an AI service. Add a provider here |
-| `web/` | The pages: landing, sign-in, the app, the admin dashboard (plain HTML, CSS and JavaScript, no build step) |
+| `web/` | The pages: the app, the admin dashboard, the legal pages (plain HTML, CSS and JavaScript, no build step) |
 | `tests/` | Tests that run against a throwaway copy of the app |
 | `deploy/`, `Dockerfile`, `docker-compose.yml` | One-server deployment with PostgreSQL and automatic HTTPS |
 
 Video work is done with `ffmpeg` and `yt-dlp`. Speech is transcribed with `sherpa-onnx` and the Parakeet model.
-Data is kept per user: accounts in the database (SQLite on your own computer, PostgreSQL on a server), videos and
-clips in each user's own folder. [AGENTS.md](AGENTS.md) is a short map of the code for contributors and AI coding
+Data is kept in one place: the owner's row in the database (SQLite on your own computer, PostgreSQL on a server),
+videos and clips in the data folder. [AGENTS.md](AGENTS.md) is a short map of the code for contributors and AI coding
 assistants.
 
 ## Where your videos and clips are kept
@@ -175,7 +167,7 @@ docker compose up -d --build
 
 - The page asks the server one small question every few seconds. When nothing has changed, the answer comes
   straight from memory.
-- Each person's videos wait in their own line and the lines take turns, so one person cannot hold everyone up.
+- Each video waits in a fair line, so a large upload cannot hold up everything else.
 - The server measures its own processor, memory and disk every second. Extra videos and recordings start only
   while there is room, wait briefly when it is nearly full, and continue the moment it frees up.
 - There are no limits on upload size, video length, recordings, creators or storage unless you set them in
@@ -192,10 +184,11 @@ queue tests against it, then removes it. It needs no keys and never touches real
 
 ## Security
 
-- With sign-in off, Alice listens on this computer only (`127.0.0.1`), refuses changes sent by other websites,
-  and only answers to its own address. Do not expose it to the internet that way: turn accounts on.
-- Passwords are stored only as salted scrypt hashes. Sessions are random tokens stored hashed; cookies are HTTP-only.
-- Every route works out who is asking from the session, never from the request, so users only reach their own data.
+- There is no sign-in, so Alice listens on this computer only (`127.0.0.1`) and refuses changes sent by other
+  websites. Do not expose it to the internet without your own access control in front (a VPN, or a web server with
+  authentication).
+- A browser from an older copy may still hold a session cookie; it only identifies that old owner's data.
+- Every route takes the owner from the gate, never from the request, so nothing can ask for someone else's data.
 - Only known video sites are fetched, and text from videos is treated as data when it is shown to the AI.
 - Found a problem? Please report it privately through the repository's security advisories instead of opening a
   public issue.

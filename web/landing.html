@@ -7,7 +7,7 @@
 <meta name="description" content="Alice clips Twitch, Kick and YouTube live streams while they're still live. AI finds the best moments and turns them into captioned vertical Shorts, Reels and TikToks. Free and open source.">
 <link rel="canonical" href="{{SITE}}/">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0a0707">
+<meta name="theme-color" content="#090b16">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Alice">
 <meta property="og:url" content="{{SITE}}/">
@@ -16,10 +16,10 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Alice: clip live streams while they're still live">
 <meta name="twitter:description" content="AI stream clipper for Twitch, Kick and YouTube. Captioned vertical clips. Free and open source.">
-<link rel="icon" type="image/png" href="/brand/alice-favicon.png">
+<link rel="icon" type="image/png" href="/brand/alice-favicon.png?v=2">
 <link rel="preload" as="image" href="/brand/demo-hype.jpg" fetchpriority="high">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Alice", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "url": "{{SITE}}/", "image": "{{SITE}}/brand/alice-logo.png", "description": "Free, open source AI clip maker that turns Twitch, Kick and YouTube live streams and videos into captioned vertical clips for YouTube Shorts, Instagram Reels and TikTok.", "isAccessibleForFree": true, "featureList": ["Clips live streams while they are live", "AI picks the best moments", "Word-by-word captions", "Vertical 9:16 clips", "Twitch, Kick and YouTube", "Posts to YouTube Shorts and Instagram Reels", "Works with your own AI key"]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Alice", "url": "{{SITE}}/", "logo": "{{SITE}}/brand/alice-logo.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Alice", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "url": "{{SITE}}/", "image": "{{SITE}}/brand/alice-logo.png?v=2", "description": "Free, open source AI clip maker that turns Twitch, Kick and YouTube live streams and videos into captioned vertical clips for YouTube Shorts, Instagram Reels and TikTok.", "isAccessibleForFree": true, "featureList": ["Clips live streams while they are live", "AI picks the best moments", "Word-by-word captions", "Vertical 9:16 clips", "Twitch, Kick and YouTube", "Posts to YouTube Shorts and Instagram Reels", "Works with your own AI key"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Alice", "url": "{{SITE}}/", "logo": "{{SITE}}/brand/alice-logo.png?v=2"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Alice free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Alice is free and open source. You run it on your own computer or server, and there are no plans or fees."}}, {"@type": "Question", "name": "Which AI does it use?", "acceptedAnswer": {"@type": "Answer", "text": "Your own. Add an API key for Gemini, OpenAI, Grok, Claude or OpenRouter, or point it at a local model. Whatever the AI costs is between you and that provider."}}, {"@type": "Question", "name": "What happens without an AI key?", "acceptedAnswer": {"@type": "Answer", "text": "Alice still makes clips, picking the loudest moments that have speech in them. Add a key and the AI chooses the moments and writes the hooks and titles."}}, {"@type": "Question", "name": "Which videos work best?", "acceptedAnswer": {"@type": "Answer", "text": "Anything with people talking and reacting: live streams, gaming VODs, podcasts, interviews. Links can be from YouTube, Twitch or Kick, or you can upload a video file. Captions are written from English speech."}}, {"@type": "Question", "name": "How long are the clips, and what shape?", "acceptedAnswer": {"@type": "Answer", "text": "Vertical 9:16, the shape Shorts, Reels and TikTok use. They run 15 to 60 seconds by default and you can set your own range. Choose a blurred fill, a zoomed frame or a centre crop."}}, {"@type": "Question", "name": "Can I change a clip afterwards?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open any clip to trim the start and end, rewrite the hook and title, or switch caption style and layout, then re-make it."}}, {"@type": "Question", "name": "Can I clip any streamer?", "acceptedAnswer": {"@type": "Answer", "text": "Alice is a tool. You are responsible for having the right to clip and post a creator's content; most clipping programs ask you to follow the creator's own rules."}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
     t = t === "light" ? "light" : "dark"; root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch(e){} }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "light" ? "#fffafa" : "#0a0707");
+    if (meta) meta.setAttribute("content", t === "light" ? "#ffffff" : "#090b16");
     document.querySelectorAll("img[data-logo-dark]").forEach(function(img){
       var src = img.getAttribute(t === "light" ? "data-logo-light" : "data-logo-dark");
       if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
@@ -53,21 +53,21 @@
 <script src="/assets/gradient-ascii.js" defer></script>
 <style>
 :root{
-  /* black + red: every colour on this page comes from here */
-  --brand:#ff1a1a;--brand-hi:#ff4d4d;--ink:#f2ecec;--soft:rgba(255,26,26,.14);--line-b:rgba(255,26,26,.38);--deep:#ff6b6b;
-  --on-accent:#0b0505;--grad:linear-gradient(135deg,#ff1a1a,#8b0000);--grad-hot:linear-gradient(135deg,#ff4d4d,#a30000);
-  --frame:#050505;--frame-2:#140808;--frame-text:#f5f0f0;--frame-dim:#b8a9a9;
-  --bg:#0a0707;--panel:#140808;--panel-2:#170a0a;--panel-3:#1a0a0a;
-  --muted:#160a0a;--line:rgba(255,26,26,.16);--line-2:rgba(255,26,26,.30);--text:#f2ecec;--dim:#b9aaaa;--faint:#8e7e7e;--good:#3ddc97;--live:#ff1a1a;
-  --glow:0 0 12px rgba(255,26,26,.6);--glow-soft:0 0 18px rgba(255,26,26,.28);--glow-strong:0 0 26px rgba(255,26,26,.75),0 0 60px rgba(255,26,26,.28);
+  /* indigo + violet: every colour on this page comes from here */
+  --brand:#818cf8;--brand-hi:#a5b4fc;--ink:#f8fafc;--soft:rgba(129,140,248,.16);--line-b:rgba(129,140,248,.38);--deep:#a5b4fc;
+  --on-accent:#090b16;--grad:linear-gradient(135deg,#2563eb,#7c3aed 52%,#db2777);--grad-hot:linear-gradient(135deg,#1d4ed8,#6d28d9 52%,#be185d);
+  --frame:#070a13;--frame-2:#11162a;--frame-text:#f8fafc;--frame-dim:#a7b2c8;
+  --bg:#090b16;--panel:#151b2b;--panel-2:#312e81;--panel-3:#232c46;
+  --muted:#111728;--line:#273449;--line-2:#3a4a68;--text:#f8fafc;--dim:#b8c2d9;--faint:#8794ac;--good:#34d399;--live:#f472b6;
+  --glow:0 0 12px rgba(129,140,248,.55);--glow-soft:0 0 18px rgba(129,140,248,.25);--glow-strong:0 0 26px rgba(129,140,248,.65),0 0 60px rgba(139,92,246,.25);
   --r-lg:16px;--r:12px;--r-sm:8px;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
-/* light page, dark cinema frame: the red and the layout stay the same */
-:root[data-theme=light]{--brand:#e00000;--brand-hi:#ff2a2a;--deep:#b00000;--soft:rgba(224,0,0,.10);--line-b:rgba(224,0,0,.28);--on-accent:#fff;
-  --grad:linear-gradient(135deg,#e00000,#8b0000);--grad-hot:linear-gradient(135deg,#ff2a2a,#b00000);
-  --bg:#fffafa;--panel:#fff;--panel-2:#fff1f1;--panel-3:#ffe7e7;--muted:#fff0f0;
-  --line:rgba(224,0,0,.16);--line-2:rgba(224,0,0,.26);--text:#2a1717;--ink:#1b0c0c;--dim:#6f5a5a;--faint:#9a8484;
-  --glow:0 0 12px rgba(224,0,0,.35);--glow-soft:0 0 18px rgba(224,0,0,.18);
-  --glow-strong:0 0 22px rgba(224,0,0,.45),0 0 52px rgba(224,0,0,.16);color-scheme:light}
+/* white page, dark cinema frame: the indigo and the layout stay the same */
+:root[data-theme=light]{--brand:#6366f1;--brand-hi:#4f46e5;--deep:#4f46e5;--soft:rgba(99,102,241,.10);--line-b:rgba(99,102,241,.32);--on-accent:#fff;
+  --grad:linear-gradient(135deg,#4f46e5,#7c3aed);--grad-hot:linear-gradient(135deg,#4338ca,#6d28d9);
+  --bg:#ffffff;--panel:#f8fafc;--panel-2:#eef2ff;--panel-3:#e0e7ff;--muted:#f1f5f9;
+  --line:#e2e8f0;--line-2:#cbd5e1;--text:#0f172a;--ink:#0f172a;--dim:#475569;--faint:#64748b;
+  --glow:0 0 12px rgba(99,102,241,.30);--glow-soft:0 0 18px rgba(99,102,241,.16);
+  --glow-strong:0 0 22px rgba(99,102,241,.38),0 0 52px rgba(139,92,246,.14);color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -115,8 +115,6 @@ header.nav img{height:40px;display:block}
 header.nav nav{display:flex;gap:4px;flex:1;justify-content:center;font-size:15px;font-weight:500}
 header.nav nav a{text-decoration:none;color:var(--dim);padding:8px 14px;border-radius:var(--r);transition:color .15s ease,background-color .15s ease}
 header.nav nav a:hover{color:var(--text);background:var(--muted)}
-header.nav .signin{color:var(--text);text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:var(--r);transition:background-color .15s ease}
-header.nav .signin:hover{background:var(--muted)}
 .theme-btn{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
 .theme-btn:hover{background:var(--muted);border-color:var(--brand-line,var(--line-b))}
 .theme-btn svg{width:17px;height:17px}
@@ -165,7 +163,7 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
 .phone .snd{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(5,5,5,.72);color:#fff;
   display:grid;place-items:center;cursor:pointer;transition:background-color .15s ease}
-.phone .snd:hover{background:rgba(255,26,26,.55)}
+.phone .snd:hover{background:rgba(129,140,248,.55)}
 .reel figcaption{font-size:14px;color:var(--dim);text-align:center}
 .reel figcaption b{color:var(--ink);font-weight:600}
 .reel-note{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--faint);margin:-40px 0 0;padding-bottom:36px}
@@ -183,7 +181,7 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .open{background:var(--frame);color:var(--frame-text);padding:56px 0}
 .open h2{color:#fff;max-width:760px}.open h2 span{color:var(--brand)}
 .open .sub{color:var(--frame-dim)}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,26,26,.18);border-radius:var(--r-lg);overflow:hidden;margin-top:30px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(129,140,248,.18);border-radius:var(--r-lg);overflow:hidden;margin-top:30px}
 .trio div{background:var(--frame);padding:22px 24px}
 .trio b{display:block;font-size:34px;font-weight:600;letter-spacing:-.04em;color:#fff;line-height:1}
 .trio b small{font-size:16px;font-weight:500;color:var(--frame-dim);letter-spacing:0;margin-left:6px}
@@ -205,17 +203,17 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .mock.result video{width:150px;aspect-ratio:9/16;border-radius:var(--r);object-fit:cover;background:var(--frame);display:block}
 .acts{display:flex;flex-direction:column;gap:8px}
 .acts span{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);font-weight:500;color:var(--text)}
-.acts span.pri{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.acts span.pri{background:var(--brand);border-color:var(--brand);color:var(--on-accent)}
 .mock .lab{font-size:12px;font-weight:600;color:var(--faint);margin-bottom:10px}
 .field{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);color:var(--text);margin-bottom:10px}
 .field svg{color:var(--faint)}
 .drop{border:1px dashed var(--line-2);border-radius:var(--r);padding:16px;text-align:center;color:var(--faint);margin-bottom:14px}
 .chips{display:flex;gap:8px;margin-bottom:14px}
 .chips span{flex:1;height:36px;border-radius:var(--r);border:1px solid var(--line);display:grid;place-items:center;font-weight:500;color:var(--dim)}
-.chips span.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.mock .go{height:44px;border-radius:var(--r);background:var(--brand);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.chips span.on{background:var(--brand);border-color:var(--brand);color:var(--on-accent)}
+.mock .go{height:44px;border-radius:var(--r);background:var(--brand);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
 .src{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r);background:var(--soft);margin-bottom:14px}
-.src i{width:44px;height:44px;border-radius:var(--r-sm);background:linear-gradient(150deg,#ff4d4d,#8b0000 55%,#2a0606);flex:none}
+.src i{width:44px;height:44px;border-radius:var(--r-sm);background:linear-gradient(150deg,#a5b4fc,#7c3aed 55%,#312e81);flex:none}
 .src b{display:block;font-weight:600;color:var(--ink)}.src span{font-size:12px;color:var(--dim)}
 .prog{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .prog div{display:flex;align-items:center;gap:10px;color:var(--faint)}
@@ -233,7 +231,7 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .cliprow .th{width:46px;aspect-ratio:9/16;border-radius:6px;flex:none}
 .cliprow b{display:block;font-weight:600;color:var(--ink)}
 .cliprow span{font-size:12px;color:var(--dim)}
-.cliprow .sc{margin-left:auto;font-weight:700;font-size:13px;background:var(--brand);color:var(--ink);padding:3px 9px;border-radius:999px}
+.cliprow .sc{margin-left:auto;font-weight:700;font-size:13px;background:var(--brand);color:var(--on-accent);padding:3px 9px;border-radius:999px}
 .judgebars{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:9px}
 .jb{display:grid;grid-template-columns:120px 1fr 28px;gap:10px;align-items:center;font-size:12px;color:var(--dim)}
 .jb .t{height:6px;border-radius:99px;background:var(--muted);overflow:hidden}
@@ -259,7 +257,7 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .caps div{flex:1;aspect-ratio:9/12;border-radius:var(--r-sm);display:grid;place-items:end center;padding-bottom:14px;font-weight:800;font-size:13px;color:#fff;letter-spacing:.2px}
 .caps div b{color:#FFE600}
 .liverow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
-.livepill{display:inline-flex;align-items:center;gap:6px;background:var(--live);color:#fff;font-weight:600;font-size:12px;padding:2px 9px;border-radius:999px}
+.livepill{display:inline-flex;align-items:center;gap:6px;background:var(--live);color:var(--on-accent);font-weight:600;font-size:12px;padding:2px 9px;border-radius:999px}
 .livepill i{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.3s infinite}
 @keyframes pulse{50%{opacity:.3}}
 .eq{display:flex;align-items:flex-end;gap:3px;height:52px}
@@ -277,7 +275,7 @@ h1 .hl{display:inline-block;background:var(--grad);color:#fff;box-shadow:var(--g
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
 .tab{height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel);font:inherit;font-weight:500;font-size:15px;color:var(--dim);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .tab:hover{background:var(--muted);color:var(--text)}
-.tab[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.tab[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:var(--on-accent)}
 .panel{margin-top:22px;border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:center;animation:fadeup .5s var(--ease)}
 @keyframes fadeup{from{opacity:0;transform:translateY(12px)}}
 .panel .who{font-size:15px;font-weight:600;color:var(--deep);margin-bottom:12px}
@@ -297,7 +295,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:var(--faint);font-weight:400;font-size:24px;line-height:1;transition:transform .25s var(--ease)}
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--dim);margin-top:12px;font-size:16px}
-.closing{text-align:center;background:radial-gradient(ellipse 70% 90% at 50% 100%,rgba(255,26,26,.22) 0%,rgba(255,26,26,.07) 55%,transparent 85%);border-top:1px solid var(--line)}
+.closing{text-align:center;background:radial-gradient(ellipse 70% 90% at 50% 100%,rgba(129,140,248,.22) 0%,rgba(129,140,248,.07) 55%,transparent 85%);border-top:1px solid var(--line)}
 .closing h2{margin:0 auto;max-width:720px}.closing .sub{margin:10px auto 24px}
 
 
@@ -313,17 +311,16 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
   .step .no{left:20px;top:26px;transform:translateX(-50%)}
   .step:nth-child(even) .txt{order:0}.step .txt,.step:nth-child(odd) .txt{justify-self:start;max-width:none}.step:nth-child(even) .mock{justify-self:start}
 }
-@media (max-width:560px){.bar{border-radius:var(--r-lg);flex-basis:100%}.bar form{flex-direction:column;align-items:stretch}.bar .btn{width:100%;border-radius:var(--r)}.ask .or{display:none}.ask .up{width:100%;height:50px}header.nav .signin{display:none}.reel figure:not(.mid){display:none}.reel figure.mid{flex-basis:260px}.mock.result{grid-template-columns:110px 1fr}.mock.result video{width:110px}.trio b{font-size:36px}.notes span+span::before{display:none}}
+@media (max-width:560px){.bar{border-radius:var(--r-lg);flex-basis:100%}.bar form{flex-direction:column;align-items:stretch}.bar .btn{width:100%;border-radius:var(--r)}.ask .or{display:none}.ask .up{width:100%;height:50px}reel figure:not(.mid){display:none}.reel figure.mid{flex-basis:260px}.mock.result{grid-template-columns:110px 1fr}.mock.result video{width:110px}.trio b{font-size:36px}.notes span+span::before{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .reveal,.js .ledger div{opacity:1;transform:none}.jb .t i{width:var(--v)}.meterbar i{width:70%}}
 </style>
 </head>
 <body>
 <header class="nav" id="nav"><div class="wrap">
-  <a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png" data-logo-dark="/brand/alice-logo-dark.png" data-logo-light="/brand/alice-logo.png" alt="Alice"></a>
+  <a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice"></a>
   <nav aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#open">Open source</a><a href="#for">Who it's for</a><a href="#faq">FAQ</a></nav>
   <button class="theme-btn" data-act="theme" aria-label="Switch to light mode" title="Light mode"><svg class="i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 72a56 56 0 1 0 56 56 56 56 0 0 0-56-56Zm0 96a40 40 0 1 1 40-40 40 40 0 0 1-40 40Zm0-128a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8Zm0 152a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8ZM56 120a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8Zm152 0a8 8 0 0 1-8 8h-8a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8ZM69.66 69.66a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm132 132a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm0-132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Zm-132 132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Z"/></svg><svg class="i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54 142.23a8 8 0 0 0-8-2 88.08 88.08 0 0 1-109.8-109.8 8 8 0 0 0-10-10 104.11 104.11 0 1 0 132 132 8 8 0 0 0-4.2-10.2Z"/></svg></button>
-  <a class="signin" href="/login" data-auth="in">Sign in</a>
-  <a class="btn primary cta" href="/signup" data-auth="up">Sign up</a>
+  <a class="btn primary cta" href="/app">Open Alice</a>
 </div></header>
 
 <main>
@@ -336,7 +333,7 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
     <div class="ask reveal" style="--d:.2s"><div class="bar"><form class="linkform">
       <label class="in"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z"/></svg><input name="link" type="url" inputmode="url" placeholder="Paste a YouTube, Twitch or Kick link" autocomplete="off" aria-label="Video link"></label>
       <button class="btn primary">Get clips <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button></form></div>
-      <span class="or">or</span><a class="btn up" href="/signup" data-auth="up2"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg>Upload a video</a></div>
+      <span class="or">or</span><a class="btn up" href="/app"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg>Upload a video</a></div>
     <div class="notes reveal" style="--d:.28s"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source</span></span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Uses your own AI key</span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Runs on your own server</span></div>
   </div></div>
   <div class="reel">
@@ -431,11 +428,11 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
 
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png" data-logo-dark="/brand/alice-logo-dark.png" data-logo-light="/brand/alice-logo.png" alt="Alice" height="42"></a>
+    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice" height="42"></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
-      <a class="fcta" href="/signup">Sign up</a></div>
+      <a class="fcta" href="/app">Open Alice</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
-    <div><h4>Get started</h4><ul><li><a href="/signup">Create an account</a></li><li><a href="/login">Sign in</a></li><li><a href="/reset">Reset password</a></li></ul></div>
+    <div><h4>Get started</h4><ul><li><a href="/app">Open the app</a></li><li><a href="/#how">How it works</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li></ul></div>
   </div>
   <div class="fbottom"><span>© <span class="fy"></span> Alice</span><span>Free and open source.</span></div>
@@ -453,7 +450,7 @@ const startAscii = () => {
     const el = document.getElementById("heroAscii");
     if (!el) return;
     const light = document.documentElement.dataset.theme === "light";
-    asciiStop = GradientASCII(el, {colors: light ? ["#e00000", "#b00000", "#8b0000", "#ff4d4d", "#ffd6d6"] : ["#ff4d4d", "#ff1a1a", "#8b0000", "#ff6b6b", "#2a0606"], shape: "horizon", lightMode: light, cellSize: 16, density: 0.8, glyphOpacity: light ? .22 : .3, gradientOpacity: 0.34, glow: 0.12, grain: 0.06, mouseInteraction: false, clickEffect: "none"});
+    asciiStop = GradientASCII(el, {colors: light ? ["#6366f1", "#4f46e5", "#7c3aed", "#a5b4fc", "#c7d2fe"] : ["#a5b4fc", "#818cf8", "#7c3aed", "#a78bfa", "#312e81"], shape: "horizon", lightMode: light, cellSize: 16, density: 0.8, glyphOpacity: light ? .22 : .3, gradientOpacity: 0.34, glow: 0.12, grain: 0.06, mouseInteraction: false, clickEffect: "none"});
   } catch {}
 };
 window.GradientASCII ? startAscii() : addEventListener("load", startAscii, {once:true});
@@ -495,22 +492,13 @@ function show(i) {
 tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) show(Number(b.dataset.i)); });
 show(0);
 
-// the link bar: remember the link, then sign up (or go straight in if already signed in)
-let signedIn = false;
+// the link bar: remember the link, then open the app
 $$(".linkform").forEach(f => f.addEventListener("submit", e => {
   e.preventDefault();
   const v = f.link.value.trim();
   try { if (v) sessionStorage.setItem("alice_link", v); } catch {}
-  location.href = signedIn ? "/app" : "/signup";
+  location.href = "/app";
 }));
-
-fetch("/api/auth/me").then(r => r.json()).then(d => {
-  if (!d.user) return;
-  signedIn = true;
-  $$('[data-auth="in"]').forEach(e => e.remove());
-  $$('[data-auth="up"]').forEach(e => { e.href = "/app"; e.textContent = "Open Alice"; });
-  $$('[data-auth="up2"]').forEach(e => { e.href = "/app"; });
-}).catch(() => {});
 </script>
 </body>
 </html>

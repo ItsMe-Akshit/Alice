@@ -1,11 +1,14 @@
-"""Permission tests against a throwaway PeakCut server. Usage: test_permissions.py <base url> <project root> <python exe>"""
-import os
-import subprocess
+"""Permissions and access tests against a throwaway PeakCut server.
+
+Alice has no sign-in: this installation belongs to one owner. These tests check that the pages open straight into the
+app, that old sign-in addresses land there too, that another website cannot make changes, and that the admin area and
+unknown data stay closed to anything that is not this installation's owner.
+Usage: test_permissions.py <base url> <project root> <python exe>"""
 import sys
 
 import httpx
 
-BASE, ROOT, PY = sys.argv[1], sys.argv[2], sys.argv[3]
+BASE = sys.argv[1]
 ORIGIN = {"Origin": BASE}
 fails = []
 
@@ -21,127 +24,51 @@ def client():
     return httpx.Client(base_url=BASE, timeout=30, follow_redirects=False)
 
 
-def confirm(email):
-    """The test server sends no email, so mark the address confirmed in its database. This is the only way a
-    test can get past the confirm-your-email rule without a mail service."""
-    import time
-    import sqlalchemy as sa
-    sys.path.insert(0, sys.argv[2])
-    from studio import db
-    db.init()
-    with db.engine.begin() as c:
-        uid = c.execute(sa.select(db.users.c.id).where(db.users.c.email == email)).scalar()
-        if uid and not c.execute(sa.select(db.email_ok.c.user_id).where(db.email_ok.c.user_id == uid)).first():
-            c.execute(db.email_ok.insert().values(user_id=uid, verified_at=time.time()))
+a = client()
 
+# ---- no sign-in anywhere
+check("the app opens with no sign-in", a.get("/app").status_code, 200)
+st = a.get("/api/status").json()
+check("there is one owner, who may do everything", (st["user"]["is_admin"], st["user"]["name"]), (True, "You"))
+check("the page is not told about accounts", "accounts" in st, False)
+for path in ("/login", "/signup", "/reset"):
+    r = a.get(path)
+    check(f"old {path} lands in the app", (r.status_code, r.headers.get("location")), (303, "/app"))
+check("there is no sign-up API", a.post("/api/auth/signup", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
+check("...or sign-in API", a.post("/api/auth/login", json={"email": "x@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 404)
+check("...or account details API", a.get("/api/auth/me").status_code, 404)
+check("...or delete-account API", a.post("/api/account/delete", json={"confirm": st["user"]["email"]}, headers=ORIGIN).status_code, 404)
 
-def signup(email, extra=None):
-    """Make an account the way a person would. Signing up alone gives no session, so the address is confirmed
-    (the test server sends no email) and then the person signs in."""
-    c = client()
-    r = c.post("/api/auth/signup", json={"email": email, "password": "test-pass-123", "name": "<img src=x onerror=alert(1)>", **(extra or {})}, headers=ORIGIN)
-    assert r.status_code == 202, r.text
-    confirm(email)
-    r = c.post("/api/auth/login", json={"email": email, "password": "test-pass-123"}, headers=ORIGIN)
-    assert r.status_code == 200, r.text
-    return c, r.json()["user"]
+# ---- another website cannot make changes
+check("cross-site POST refused", a.post("/api/creators", json={"name": "x"}, headers={"Origin": "https://evil.example"}).status_code, 403)
+check("cross-site settings save refused", a.put("/api/settings", json={}, headers={"Origin": "https://evil.example"}).status_code, 403)
+check("our own page is believed even when the address in between was rewritten",
+      a.put("/api/settings", json={}, headers={"Origin": "null", "Sec-Fetch-Site": "same-origin"}).status_code, 200)
+check("a made-up name pointing at this machine is refused", a.get("/api/status", headers={"Host": "evil.example:8765"}).status_code, 403)
 
-
-def cli(*args):
-    return subprocess.run([PY, "-m", "studio.admin", *args], cwd=ROOT, env=os.environ, capture_output=True, text=True)
-
-
-anon = client()
-a, ua = signup("alice@example.com", {"is_admin": True, "role": "admin"})
-b, ub = signup("bob@example.com")
-
-# ---- nobody is an admin by signing up, whatever they send
-check("first account is a normal user", ua["role"], "user")
-check("is_admin in signup body ignored", ua["is_admin"], False)
-check("no AI key: the app still answers, and says so", a.get("/api/status").json()["ai"]["ready"], False)
-
-# ---- the admin area does not exist for them
-for who, c in (("anon", anon), ("user", a)):
-    for path in ("/admin", "/admin/users", "/api/admin/overview", f"/api/admin/users/{ub['id']}"):
-        check(f"{who} GET {path} -> 404", c.get(path).status_code, 404)
-    check(f"{who} disable -> 404", c.post(f"/api/admin/users/{ub['id']}/disabled", json={"disabled": True}, headers=ORIGIN).status_code, 404)
-check("anon /app -> login", anon.get("/app").status_code, 303)
-check("anon /api/status -> 401", anon.get("/api/status").status_code, 401)
-check("the sign-up link still works when signed out",
-      (anon.get("/signup").status_code, anon.get("/signup").headers.get("location")), (303, "/login?mode=signup"))
-check("the forgotten-password link still works when signed out",
-      (anon.get("/reset").status_code, anon.get("/reset").headers.get("location")), (303, "/login?mode=forgot"))
-
-# ---- a user cannot give themselves a role
-a.put("/api/settings", json={"is_admin": True, "role": "admin"}, headers=ORIGIN)
-check("settings cannot change role", a.get("/api/auth/me").json()["user"]["role"], "user")
-check("cross-site POST refused", a.post("/api/settings", json={}, headers={"Origin": "https://evil.example"}).status_code, 403)
-
-# ---- one user's data is invisible to another
+# ---- the owner can use the app
 r = a.post("/api/creators", json={"name": "Alice Secret"}, headers=ORIGIN)
-check("alice creates a creator", r.status_code, 200)
+check("a creator can be made", r.status_code, 200)
 cid = r.json()["id"]
-check("bob sees no creators", b.get("/api/creators").json(), [])
-check("bob cannot edit alice's creator", b.put(f"/api/creators/{cid}", json={"name": "pwned"}, headers=ORIGIN).status_code, 404)
-check("bob cannot record alice's creator", b.post(f"/api/creators/{cid}/live", json={}, headers=ORIGIN).status_code, lambda s: s in (403, 404))
-check("bob cannot read alice's avatar", b.get(f"/api/creators/{cid}/avatar").status_code, 404)
-check("alice's creator unchanged", a.get("/api/creators").json()[0]["name"], "Alice Secret")
-check("bob sees no jobs", b.get("/api/jobs").json(), [])
-check("bob job lookup with path tricks -> 404", b.get("/api/jobs/..%2F..%2Fx").status_code, 404)
-check("bob media guess -> 404", b.get("/media/20260101-000000-abcdef1234/clip01.mp4").status_code, 404)
-check("bob overview empty", b.get("/api/overview").json()["creators"], [])
-check("bob notifications are his own", b.get("/api/notifications").json()["items"], [])
-check("bob's AI usage is his own and empty", b.get("/api/usage").json()["calls_total"], 0)
-check("new user gets the tour", b.get("/api/status").json()["tour"], True)
-b.put("/api/settings", json={"tour_done": True}, headers=ORIGIN)
-check("tour shows once", b.get("/api/status").json()["tour"], False)
-check("alice still gets her tour", a.get("/api/status").json()["tour"], True)
+check("it is listed", [c["name"] for c in a.get("/api/creators").json()], ["Alice Secret"])
+check("an unknown creator is not found", a.put("/api/creators/nope", json={"name": "pwned"}, headers=ORIGIN).status_code, 404)
+check("an unknown video is not found", a.get("/api/jobs/..%2F..%2Fx").status_code, 404)
+check("a guessed media file is not found", a.get("/media/20260101-000000-abcdef1234/clip01.mp4").status_code, 404)
+check("notifications open", a.get("/api/notifications").status_code, 200)
+check("AI usage opens", a.get("/api/usage").status_code, 200)
+check("settings cannot change the owner's role", (a.put("/api/settings", json={"is_admin": False, "role": "user"}, headers=ORIGIN).status_code,
+                                                 a.get("/api/status").json()["user"]["is_admin"]), (200, True))
 
-# ---- make alice an admin by hand, on the server
-check("grant unknown email fails", cli("grant", "nobody@example.com").returncode, 1)
-check("grant alice", cli("grant", "alice@example.com").returncode, 0)
-check("admin page loads", a.get("/admin").status_code, 200)
-check("bob still 404", b.get("/admin").status_code, 404)
+# ---- the owner is the admin: the dashboard opens, and it no longer manages accounts
+check("the admin page opens", a.get("/admin").status_code, 200)
 ov = a.get("/api/admin/overview")
-check("admin overview", ov.status_code, 200)
+check("the admin overview opens", ov.status_code, 200)
 o = ov.json()
-check("overview counts users", o["totals"]["users"], 2)
-check("overview lists both", sorted(u["email"] for u in o["users"]), ["alice@example.com", "bob@example.com"])
-check("overview never includes password hashes", "password" in ov.text or "scrypt" in ov.text, False)
-
-check("user detail", a.get(f"/api/admin/users/{ub['id']}").json()["email"], "bob@example.com")
-check("user detail of an unknown account", a.get("/api/admin/users/u_0000000000000000").status_code, 404)
-
-# ---- disabling
-dis = f"/api/admin/users/{ub['id']}/disabled"
-check("disable without Origin refused", a.post(dis, json={"disabled": True}).status_code, 403)
-check("disable from another site refused", a.post(dis, json={"disabled": True}, headers={"Origin": "https://evil.example"}).status_code, 403)
-check("disable needs a real boolean", a.post(dis, json={"disabled": "yes"}, headers=ORIGIN).status_code, 400)
-check("admin cannot disable self", a.post(f"/api/admin/users/{ua['id']}/disabled", json={"disabled": True}, headers=ORIGIN).status_code, 400)
-check("disable bob", a.post(dis, json={"disabled": True}, headers=ORIGIN).status_code, 200)
-check("bob is signed out at once", b.get("/api/status").status_code, 401)
-check("bob cannot sign back in", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 400)
-check("enable bob", a.post(dis, json={"disabled": False}, headers=ORIGIN).status_code, 200)
-check("disabling is in the admin log", [l["action"] for l in a.get("/api/admin/overview").json()["log"]][:2], ["enable", "disable"])
-check("bob can sign in again", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 200)
-check("a wrong password is refused", client().post("/api/auth/login", json={"email": "bob@example.com", "password": "not-the-password"}, headers=ORIGIN).status_code, 400)
-
-# ---- taking the role away works on the very next request
-check("revoke alice", cli("revoke", "alice@example.com").returncode, 0)
-check("old admin session -> gone", a.get("/api/admin/overview").status_code, 404)
-a2 = client()
-a2.post("/api/auth/login", json={"email": "alice@example.com", "password": "test-pass-123"}, headers=ORIGIN)
-check("alice signed in again is a user", a2.get("/admin").status_code, 404)
-
-# ---- an address nobody has confirmed is a real account that cannot sign in or start work
-c3 = client()
-r = c3.post("/api/auth/signup", json={"email": "carol@example.com", "password": "test-pass-123", "name": "Carol"}, headers=ORIGIN)
-check("carol can create an account", (r.status_code, r.json().get("verify_required")), (202, True))
-check("signing up does not sign anyone in", c3.get("/api/status").status_code, 401)
-check("an unconfirmed address cannot sign in", client().post("/api/auth/login", json={"email": "carol@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 403)
-check("an unconfirmed address cannot start a video", c3.post("/api/jobs", json={"url": "https://youtu.be/dQw4w9WgXcQ"}, headers=ORIGIN).status_code, 401)
-confirm("carol@example.com")
-check("...and can once it is confirmed", client().post("/api/auth/login", json={"email": "carol@example.com", "password": "test-pass-123"}, headers=ORIGIN).status_code, 200)
+check("it reports the server and its work, not accounts", ("totals" in o, "users" in o, "users" in o["totals"]), (True, False, False))
+check("it never includes password material", "password" in ov.text or "scrypt" in ov.text, False)
+check("there are no account admin routes", a.get(f"/api/admin/users/{st['user']['id']}").status_code, 404)
+check("...to disable", a.post(f"/api/admin/users/{st['user']['id']}/disabled", json={"disabled": True}, headers=ORIGIN).status_code, 404)
+check("...or delete", a.post(f"/api/admin/users/{st['user']['id']}/delete", json={"confirm": "you@localhost"}, headers=ORIGIN).status_code, 404)
 
 print("\n%d failed" % len(fails) if fails else "\nALL PASSED")
 sys.exit(1 if fails else 0)

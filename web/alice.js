@@ -1058,7 +1058,6 @@ function renderLogoGrid() {
 async function loadLogos() {
   try {
     const r = await fetch("/api/logos", { headers: { Accept: "application/json" } });
-    if (r.status === 401) { location.href = "/login"; return; }
     if (!r.ok) throw new Error("logos");
     const d = await r.json();
     LOGOS = d.logos || [];
@@ -1486,7 +1485,7 @@ function pushDraft(keepalive) {
     body,
     keepalive: !!keepalive
   }).then(r => {
-    if (r.status === 401) { setSaveState("Signed out", "bad"); return; }
+    if (r.status === 401) { setSaveState("Not saved", "bad"); return; }
     if (!r.ok) throw new Error("save");
     lastSavedAt = Date.now();
     setSaveState("Saved ✓", "ok");
@@ -1503,7 +1502,7 @@ function pushDraft(keepalive) {
 async function restoreDraft() {
   try {
     const r = await fetch("/api/drafts/editor", { headers: { Accept: "application/json" } });
-    if (r.status === 401) { location.href = "/login"; return false; }
+    if (r.status === 401) return false;
     if (!r.ok) return false;
     const d = await r.json();
     if (!d || !d.data || typeof d.data !== "object") return false;
