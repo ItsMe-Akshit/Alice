@@ -852,7 +852,7 @@ input[type=range]::-webkit-slider-thumb{box-shadow:var(--glow)}
 label.sw input:checked{box-shadow:var(--glow)}
 .btn:focus-visible,.chip:focus-visible,.tile-o:focus-visible,.seg button:focus-visible{box-shadow:var(--glow)}
 
-/* ---------- showcase: example clips under the tool ---------- */
+/* ---------- showcase: style presets under the tool ---------- */
 .showcase-wrap{max-width:1280px;margin:0 auto;padding:0 32px 72px}
 .showcase{padding-top:8px}
 .show-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
@@ -864,20 +864,27 @@ label.sw input:checked{box-shadow:var(--glow)}
 @media (max-width:640px){.showcase-wrap{padding:0 14px 64px}}
 .show-card{background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s ease,box-shadow .2s ease}
 .show-card:hover,.show-card:focus-within{border-color:var(--brand);box-shadow:var(--glow-soft)}
-.show-media{position:relative;aspect-ratio:9/16;background:var(--panel-2);overflow:hidden}
-.show-media video{width:100%;height:100%;object-fit:cover;display:block;background:var(--panel-2)}
-.show-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;font-size:12px;color:var(--faint);background:radial-gradient(ellipse 80% 70% at 50% 40%,rgba(129,140,248,.18),transparent 70%),linear-gradient(160deg,#1e1b4b,#090b16)}
-.show-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--brand);background:rgba(5,5,5,.55);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:var(--glow);transition:opacity .2s ease,background-color .2s ease}
-.show-play svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
-.show-play:hover{background:rgba(129,140,248,.28)}
-.show-card.playing .show-play{opacity:0}
-.show-card.playing .show-play:focus-visible{opacity:1}
-.show-tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-hi);background:rgba(5,5,5,.72);border:1px solid var(--brand-line);border-radius:999px;padding:3px 9px}
+.show-card.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand),var(--glow-soft)}
+.show-media{position:relative;aspect-ratio:4/5;background:var(--panel-2);overflow:hidden;isolation:isolate}
+.show-screen{position:absolute;inset:10px;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#312e81,#151b2b 55%,#090b16);display:flex;flex-direction:column;justify-content:space-between;padding:16px 14px}
+.show-screen::before{content:"";position:absolute;inset:auto -40% -30% -40%;height:70%;background:radial-gradient(circle at 50% 100%,rgba(129,140,248,.42),transparent 68%);pointer-events:none}
+.show-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,5,5,.55));pointer-events:none}
+.show-caption{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;width:100%;margin:auto 0}
+.show-caption .cap-prev{height:auto;width:100%;background:transparent;font-size:clamp(15px,1.9vw,22px);padding:0;text-align:center;line-height:1.15}
+.show-layout{position:relative;z-index:1;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#c7d2fe;background:rgba(5,5,5,.5);border:1px solid rgba(129,140,248,.35);border-radius:999px;padding:3px 9px}
+.show-layout i{width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none}
+.show-card.on .show-layout{border-color:var(--brand);color:var(--on-accent);background:var(--brand)}
+.show-tag{position:absolute;left:18px;top:18px;z-index:2;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c7d2fe;background:rgba(5,5,5,.72);border:1px solid var(--brand-line);border-radius:999px;padding:3px 9px}
 .show-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
 .show-body b{font-size:14px;font-weight:600;color:var(--ink)}
 .show-label{font-size:12px;color:var(--dim)}
-.show-body .btn{margin-top:8px;align-self:flex-start}
-@media (prefers-reduced-motion:reduce){.show-card,.show-play{transition:none}}
+.show-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;line-height:1.35;color:var(--faint);margin-top:2px}
+.show-status i{width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none}
+.show-body .btn{margin-top:10px;align-self:stretch}
+.show-card.on .show-body .btn{background:var(--brand);border-color:var(--brand);color:var(--on-accent)}
+.show-note{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;border:1px solid var(--brand-line);border-radius:var(--r);background:var(--brand-soft);color:var(--ink);font-size:13px;line-height:1.45;animation:rise .3s ease both}
+.show-note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand);flex:none}
+@media (prefers-reduced-motion:reduce){.show-card,.show-note{transition:none;animation:none}}
 
 /* ---------- responsive */
 @media (max-width:1100px){.tiles,.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}.home-grid,.split{grid-template-columns:1fr}}
@@ -1137,19 +1144,22 @@ const I = {
 const ic = n => `<svg viewBox="0 0 256 256" aria-hidden="true">${I[n]}</svg>`;
 
 /* ============================================================ showcase list
-   The example clips under the tool. Everything here is plain data: to use a
-   real clip, put a vertical (9:16) MP4 in web/brand/ and change `src` to
-   "./brand/your-clip.mp4"; the poster is optional but stops a black card while
-   the video loads. `settings` uses the same values as Options, so a card can
-   only apply a caption style, a layout and captions on or off. */
+   The style presets under the tool. Each card is a spec sheet, not a video:
+   `tag` is the category, `line` is the short promise, and `settings` uses the
+   same values as Options, so a card can only apply a caption style, a layout
+   and captions on or off. Live clip previews are still being built. */
 const SHOWCASE = [
-  {title: "Bold caption pop", label: "Glow text",       src: "./brand/demo-bounce.mp4", poster: "./brand/demo-bounce.jpg", settings: {style: "bounce", layout: "blur",     captions: true}},
-  {title: "Clean and readable", label: "Clean captions", src: "./brand/demo-clean.mp4",  poster: "./brand/demo-clean.jpg",  settings: {style: "clean",  layout: "crop",     captions: true}},
-  {title: "Punch-in close up", label: "Punch-in zoom",   src: "./brand/demo-hype.mp4",   poster: "./brand/demo-hype.jpg",   settings: {style: "hype",   layout: "zoom",     captions: true}},
-  {title: "Loud and vivid", label: "Vivid filter",       src: "./brand/demo-hype.mp4",   poster: "./brand/demo-hype.jpg",   settings: {style: "hype",   layout: "blur",     captions: true}},
-  {title: "Gameplay and facecam", label: "Facecam layout", src: "./brand/demo-clean.mp4", poster: "./brand/demo-clean.jpg", settings: {style: "clean",  layout: "gameplay", captions: true}},
-  {title: "Full-screen captions", label: "Big word hit", src: "./brand/demo-bounce.mp4", poster: "./brand/demo-bounce.jpg", settings: {style: "bounce", layout: "crop",     captions: true}}
+  {tag: "Glow text",      line: "Bold caption pop",      settings: {style: "bounce", layout: "blur",     captions: true}},
+  {tag: "Clean captions", line: "Clean and readable",    settings: {style: "clean",  layout: "crop",     captions: true}},
+  {tag: "Punch-in zoom",  line: "Punch-in close up",     settings: {style: "hype",   layout: "zoom",     captions: true}},
+  {tag: "Vivid filter",   line: "Loud and vivid",        settings: {style: "hype",   layout: "blur",     captions: true}},
+  {tag: "Facecam layout", line: "Gameplay and facecam",  settings: {style: "clean",  layout: "gameplay", captions: true}},
+  {tag: "Big word hit",   line: "Full-screen captions",  settings: {style: "bounce", layout: "crop",     captions: true}}
 ];
+const SHOW_KEY = "alice_style_preset";
+let showPick = -1;
+try { const saved = localStorage.getItem(SHOW_KEY); showPick = SHOWCASE.findIndex(s => s.tag === saved); } catch {}
+
 const navIc = (n, v) => ic(S.view === v && I[n + "_f"] ? n + "_f" : n);
 const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 const clock = t => new Date(t * 1000).toLocaleString([], {weekday:"short", hour:"2-digit", minute:"2-digit"});
@@ -1704,7 +1714,7 @@ function go(v, tab, fromHistory) {
   if (v === "settings") drawSettings();
   if (v.startsWith("c:")) setTab(S.ctab);
   const show = $("#showcaseSlot");
-  if (show) { show.hidden = v !== "overview"; if (v === "overview") drawShowcase(); else pauseShowcase(); }
+  if (show) { show.hidden = v !== "overview"; if (v === "overview") drawShowcase(); }
   $("#main").scrollTo(0, 0); render();
   if (v === "overview") loadOverview();
 }
@@ -2918,68 +2928,43 @@ $("#pubdlg").addEventListener("click", e => { if (e.target === e.currentTarget) 
 /* ============================================================ showcase */
 function drawShowcase() {
   const wrap = $("#showcaseSlot");
-  if (!wrap || wrap.dataset.built) return;
-  wrap.dataset.built = "1";
-  wrap.innerHTML = `<section class="showcase" aria-labelledby="showTitle">
+  if (!wrap) return;
+  if (!wrap.dataset.built) {
+    wrap.dataset.built = "1";
+    wrap.innerHTML = `<section class="showcase" aria-labelledby="showTitle">
     <div class="show-head"><h2 id="showTitle">Made with Alice</h2>
-      <p class="help">Six looks to start from. Play a clip, then use its style.</p></div>
-    <div class="show-grid">${SHOWCASE.map((s, i) => `<article class="show-card" data-i="${i}">
+      <p class="help">Select a style preset to apply its settings while live clip previews are being built.</p></div>
+    <div class="show-note" id="showNote" role="status" aria-live="polite" hidden></div>
+    <div class="show-grid">${SHOWCASE.map((s, i) => `<article class="show-card${i === showPick ? " on" : ""}" data-i="${i}">
       <div class="show-media">
-        <video muted loop playsinline preload="metadata"${s.poster ? ` poster="${esc(s.poster)}"` : ""} aria-label="${esc(s.title)} preview"><source src="${esc(s.src)}" type="video/mp4"></video>
-        <span class="show-tag">${esc(s.label)}</span>
-        <button type="button" class="show-play" data-play="${i}" aria-label="Play the ${esc(s.title)} preview">${ic("play")}</button>
+        <span class="show-tag">${esc(s.tag)}</span>
+        <div class="show-screen" aria-hidden="true">
+          <span class="show-caption">${capPrev(s.settings.style)}</span>
+          <span class="show-layout"><i></i>${esc(LAYOUT_SHORT[s.settings.layout] || s.settings.layout)}</span>
+        </div>
       </div>
-      <div class="show-body"><b>${esc(s.title)}</b><span class="show-label">${esc(s.label)}</span>
-        <button type="button" class="btn" data-use="${i}">Use this style</button></div>
+      <div class="show-body"><b>${esc(s.tag)}</b><span class="show-label">${esc(s.line)}</span>
+        <span class="show-status"><i></i>Style config ready · Live preview pending</span>
+        <button type="button" class="btn" data-use="${i}" aria-pressed="${i === showPick}" aria-label="Use this style: ${esc(s.tag)}">Use this style</button></div>
     </article>`).join("")}</div></section>`;
-  wireShowcase(wrap);
+    wireShowcase(wrap);
+  }
+  if (SHOWCASE[showPick]) {
+    const form = $("#addform");
+    if (form && !form.dataset.presetApplied) { form.dataset.presetApplied = "1"; applyShowcaseSettings(SHOWCASE[showPick]); }
+  }
 }
 function wireShowcase(wrap) {
-  const canHover = matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fallback = card => {
-    const media = $(".show-media", card);
-    if (!media || $(".show-empty", media)) return;
-    const note = document.createElement("div");
-    note.className = "show-empty";
-    note.textContent = "Preview coming soon";
-    media.insertBefore(note, media.firstChild);
-  };
-  $$(".show-card", wrap).forEach(card => {
-    const v = $("video", card), i = Number(card.dataset.i);
-    const play = () => { if (!v || !v.paused) return; v.play().catch(() => fallback(card)); };
-    const pause = () => { if (v && !v.paused) v.pause(); };
-    v?.addEventListener("play", () => card.classList.add("playing"));
-    v?.addEventListener("pause", () => card.classList.remove("playing"));
-    v?.addEventListener("error", () => fallback(card));
-    $$("source", v || card).forEach(s => s.addEventListener("error", () => fallback(card)));
-    $("[data-play]", card)?.addEventListener("click", () => v?.paused ? play() : pause());
-    v?.addEventListener("click", () => v.paused ? play() : pause());
-    if (canHover) {
-      card.addEventListener("mouseenter", () => { if (!calm) play(); });
-      card.addEventListener("mouseleave", pause);
-      card.addEventListener("focusin", () => { if (!calm) play(); });
-      card.addEventListener("focusout", pause);
-    }
+  $$(".show-card", wrap).forEach((card, i) => {
     $("[data-use]", card)?.addEventListener("click", () => useShowcaseStyle(i));
   });
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(rows => rows.forEach(r => { if (!r.isIntersecting) $("video", r.target)?.pause(); }), {threshold: .25});
-    $$(".show-card", wrap).forEach(c => io.observe(c));
-  }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseShowcase(); });
 }
-function pauseShowcase() {
-  $$("#showcaseSlot video").forEach(v => v.pause());
-}
-function useShowcaseStyle(i) {
-  const s = SHOWCASE[i];
-  if (!s || !$("#addform")) { go("overview"); return; }
-  const keepCaptions = $("#o_captions");
-  if (keepCaptions && s.settings.captions !== undefined) {
-    keepCaptions.dataset.overridden = "true";
-    keepCaptions.checked = !!s.settings.captions;
-    keepCaptions.dispatchEvent(new Event("change", {bubbles: true}));
+function applyShowcaseSettings(s) {
+  const captions = $("#o_captions");
+  if (captions && s.settings.captions !== undefined) {
+    captions.dataset.overridden = "true";
+    captions.checked = !!s.settings.captions;
+    captions.dispatchEvent(new Event("change", {bubbles: true}));
   }
   const pick = (seg, val) => {
     const b = $(`.tile-o[data-seg="${seg}"][data-v="${esc(val)}"]`);
@@ -2987,8 +2972,23 @@ function useShowcaseStyle(i) {
   };
   pick("o_style", s.settings.style);
   pick("o_layout", s.settings.layout);
-  $("#addform")?.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-  toast(`${s.title} applied to your settings.`, "ok");
+}
+function useShowcaseStyle(i) {
+  const s = SHOWCASE[i];
+  if (!s) return;
+  showPick = i;
+  try { localStorage.setItem(SHOW_KEY, s.tag); } catch {}
+  $$("#showcaseSlot .show-card").forEach((card, k) => {
+    const on = k === i;
+    card.classList.toggle("on", on);
+    $("[data-use]", card)?.setAttribute("aria-pressed", String(on));
+  });
+  const note = $("#showNote");
+  if (note) { note.hidden = false; note.textContent = `${s.tag} applied to your clip settings. Live clip previews are still being built.`; }
+  const form = $("#addform");
+  if (form) form.dataset.presetApplied = "1";
+  applyShowcaseSettings(s);
+  toast(`${s.tag} applied to your settings. Live clip previews are still being built.`, "ok");
 }
 
 /* ============================================================ render + polling */
