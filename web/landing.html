@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Alice: clip live streams while they're still live">
 <meta name="twitter:description" content="AI stream clipper for Twitch, Kick and YouTube. Captioned vertical clips. Free and open source.">
-<link rel="icon" type="image/png" href="/brand/alice-favicon.png?v=2">
-<link rel="preload" as="image" href="/brand/demo-hype.jpg" fetchpriority="high">
+<link rel="icon" type="image/png" href="./brand/alice-favicon.png?v=2">
+<link rel="preload" as="image" href="./brand/demo-hype.jpg" fetchpriority="high">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Alice", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser", "url": "{{SITE}}/", "image": "{{SITE}}/brand/alice-logo.png?v=2", "description": "Free, open source AI clip maker that turns Twitch, Kick and YouTube live streams and videos into captioned vertical clips for YouTube Shorts, Instagram Reels and TikTok.", "isAccessibleForFree": true, "featureList": ["Clips live streams while they are live", "AI picks the best moments", "Word-by-word captions", "Vertical 9:16 clips", "Twitch, Kick and YouTube", "Posts to YouTube Shorts and Instagram Reels", "Works with your own AI key"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Alice", "url": "{{SITE}}/", "logo": "{{SITE}}/brand/alice-logo.png?v=2"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Alice free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Alice is free and open source. You run it on your own computer or server, and there are no plans or fees."}}, {"@type": "Question", "name": "Which AI does it use?", "acceptedAnswer": {"@type": "Answer", "text": "Your own. Add an API key for Gemini, OpenAI, Grok, Claude or OpenRouter, or point it at a local model. Whatever the AI costs is between you and that provider."}}, {"@type": "Question", "name": "What happens without an AI key?", "acceptedAnswer": {"@type": "Answer", "text": "Alice still makes clips, picking the loudest moments that have speech in them. Add a key and the AI chooses the moments and writes the hooks and titles."}}, {"@type": "Question", "name": "Which videos work best?", "acceptedAnswer": {"@type": "Answer", "text": "Anything with people talking and reacting: live streams, gaming VODs, podcasts, interviews. Links can be from YouTube, Twitch or Kick, or you can upload a video file. Captions are written from English speech."}}, {"@type": "Question", "name": "How long are the clips, and what shape?", "acceptedAnswer": {"@type": "Answer", "text": "Vertical 9:16, the shape Shorts, Reels and TikTok use. They run 15 to 60 seconds by default and you can set your own range. Choose a blurred fill, a zoomed frame or a centre crop."}}, {"@type": "Question", "name": "Can I change a clip afterwards?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open any clip to trim the start and end, rewrite the hook and title, or switch caption style and layout, then re-make it."}}, {"@type": "Question", "name": "Can I clip any streamer?", "acceptedAnswer": {"@type": "Answer", "text": "Alice is a tool. You are responsible for having the right to clip and post a creator's content; most clipping programs ask you to follow the creator's own rules."}}]}</script>
@@ -50,7 +50,7 @@
 })();
 </script>
 <script>document.documentElement.classList.add("js")</script>
-<script src="/assets/gradient-ascii.js" defer></script>
+<script src="./assets/gradient-ascii.js" defer></script>
 <style>
 :root{
   /* indigo + violet: every colour on this page comes from here */
@@ -317,7 +317,7 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
 </head>
 <body>
 <header class="nav" id="nav"><div class="wrap">
-  <a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice"></a>
+  <a href="/" aria-label="Alice home"><img src="./brand/alice-logo-dark.png?v=2" data-logo-dark="./brand/alice-logo-dark.png?v=2" data-logo-light="./brand/alice-logo.png?v=2" alt="Alice"></a>
   <nav aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#open">Open source</a><a href="#for">Who it's for</a><a href="#faq">FAQ</a></nav>
   <button class="theme-btn" data-act="theme" aria-label="Switch to light mode" title="Light mode"><svg class="i-sun" viewBox="0 0 256 256" aria-hidden="true"><path d="M128 72a56 56 0 1 0 56 56 56 56 0 0 0-56-56Zm0 96a40 40 0 1 1 40-40 40 40 0 0 1-40 40Zm0-128a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8Zm0 152a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0v-8a8 8 0 0 1 8-8ZM56 120a8 8 0 0 1-8 8H40a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8Zm152 0a8 8 0 0 1-8 8h-8a8 8 0 0 1 0-16h8a8 8 0 0 1 8 8ZM69.66 69.66a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm132 132a8 8 0 0 1 0 11.32l-5.66 5.65a8 8 0 0 1-11.31-11.31l5.66-5.66a8 8 0 0 1 11.31 0Zm0-132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Zm-132 132a8 8 0 0 1-11.31 0l-5.66-5.66a8 8 0 0 1 11.31-11.31l5.66 5.66a8 8 0 0 1 0 11.31Z"/></svg><svg class="i-moon" viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54 142.23a8 8 0 0 0-8-2 88.08 88.08 0 0 1-109.8-109.8 8 8 0 0 0-10-10 104.11 104.11 0 1 0 132 132 8 8 0 0 0-4.2-10.2Z"/></svg></button>
   <a class="btn primary cta" href="/app">Open Alice</a>
@@ -337,9 +337,9 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
     <div class="notes reveal" style="--d:.28s"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><span>Free and open source</span></span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Uses your own AI key</span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>Runs on your own server</span></div>
   </div></div>
   <div class="reel">
-    <figure class="reveal" style="--d:.1s"><div class="phone"><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Bounce</b><br>caption style</figcaption></figure>
-    <figure class="mid reveal" style="--d:.18s"><div class="phone"><video src="/brand/demo-hype.mp4" poster="/brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Hype</b><br>caption style</figcaption></figure>
-    <figure class="reveal" style="--d:.26s"><div class="phone"><video src="/brand/demo-clean.mp4" poster="/brand/demo-clean.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Clean</b><br>caption style</figcaption></figure>
+    <figure class="reveal" style="--d:.1s"><div class="phone"><video src="./brand/demo-bounce.mp4" poster="./brand/demo-bounce.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Bounce</b><br>caption style</figcaption></figure>
+    <figure class="mid reveal" style="--d:.18s"><div class="phone"><video src="./brand/demo-hype.mp4" poster="./brand/demo-hype.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Hype</b><br>caption style</figcaption></figure>
+    <figure class="reveal" style="--d:.26s"><div class="phone"><video src="./brand/demo-clean.mp4" poster="./brand/demo-clean.jpg" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>Clean</b><br>caption style</figcaption></figure>
   </div>
   <p class="reel-note">The three caption styles, rendered by Alice itself.</p>
 </div>
@@ -378,7 +378,7 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
         <div class="meterbar"><i></i></div></div></div>
     <div class="step reveal"><span class="no">03</span>
       <div class="txt"><h3>Download, post, or keep editing</h3><p>Every clip arrives captioned, scored, and with a hook, title, description and hashtags written for it. Trim it, change the style, download it, or queue it to post. Each video keeps its own set of clips to come back to.</p></div>
-      <div class="mock result"><video src="/brand/demo-bounce.mp4" poster="/brand/demo-bounce.jpg" muted loop playsinline preload="none" class="lazyplay" aria-label="A clip made by Alice"></video>
+      <div class="mock result"><video src="./brand/demo-bounce.mp4" poster="./brand/demo-bounce.jpg" muted loop playsinline preload="none" class="lazyplay" aria-label="A clip made by Alice"></video>
         <div class="acts"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg>Download</span><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>Copy post text</span><span class="pri"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></svg>Post</span></div></div></div>
   </div>
 </div></section>
@@ -390,7 +390,7 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
     <div class="cell reveal"><div><h3>Scored by two separate judges</h3><p>One AI reads only what was said. Another sees only how loud the streamer got and how busy chat was. During a live stream, a clip is made when both agree, so you get moments, not filler.</p></div>
       <div class="art"><div class="flow"><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/></svg>Words judge<small>reads what was said</small></span><b>+</b><span><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"/></svg>Reaction judge<small>loudness and chat</small></span><b><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></b><span class="hot"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z"/></svg>Clip<small>when both agree</small></span></div></div></div>
     <div class="cell reveal" style="--d:.08s"><div><h3>Captions, styled once</h3><p>Word-by-word captions are burned into every clip, with the key words highlighted and a hook line on top. Pick one of three styles per creator and every clip follows it.</p></div>
-      <div class="art"><div class="caps"><img src="/brand/demo-bounce.jpg" alt="A clip with captions made by Alice" loading="lazy"><img src="/brand/demo-hype.jpg" alt="A clip with captions made by Alice" loading="lazy"><img src="/brand/demo-clean.jpg" alt="A clip with captions made by Alice" loading="lazy"></div></div></div>
+      <div class="art"><div class="caps"><img src="./brand/demo-bounce.jpg" alt="A clip with captions made by Alice" loading="lazy"><img src="./brand/demo-hype.jpg" alt="A clip with captions made by Alice" loading="lazy"><img src="./brand/demo-clean.jpg" alt="A clip with captions made by Alice" loading="lazy"></div></div></div>
     <div class="cell reveal" id="live"><div><h3>Clips while they are still live</h3><p>Add a streamer's channel and Alice can start recording by itself when they go live. It keeps the last stretch of stream, checks it as often as every minute, and has clips ready before the stream ends.</p></div>
       <div class="art"><div class="liverow"><span class="livepill"><i></i>Live</span>Records the stream and checks it as often as every minute</div><div class="eq"><i style="--i:0;--h:30%"></i><i style="--i:1;--h:67%"></i><i style="--i:2;--h:34%"></i><i style="--i:3;--h:71%"></i><i style="--i:4;--h:38%"></i><i style="--i:5;--h:75%"></i><i style="--i:6;--h:42%"></i><i style="--i:7;--h:79%"></i><i style="--i:8;--h:46%"></i><i style="--i:9;--h:83%"></i><i style="--i:10;--h:50%"></i><i style="--i:11;--h:87%"></i><i style="--i:12;--h:54%"></i><i style="--i:13;--h:91%"></i><i style="--i:14;--h:58%"></i><i style="--i:15;--h:95%"></i><i style="--i:16;--h:62%"></i><i style="--i:17;--h:99%"></i><i style="--i:18;--h:66%"></i><i style="--i:19;--h:33%"></i><i style="--i:20;--h:70%"></i><i style="--i:21;--h:37%"></i><i style="--i:22;--h:74%"></i><i style="--i:23;--h:41%"></i><i style="--i:24;--h:78%"></i><i style="--i:25;--h:45%"></i><i style="--i:26;--h:82%"></i><i style="--i:27;--h:49%"></i></div></div></div>
     <div class="cell reveal" style="--d:.08s"><div><h3>Every AI call accounted for</h3><p>Each time the AI works it is listed under one of these, with the creator, the video and the tokens used, so you always know what your key is doing.</p></div>
@@ -428,14 +428,14 @@ details p{color:var(--dim);margin-top:12px;font-size:16px}
 
 <footer class="site"><div class="fwrap">
   <div class="fgrid">
-    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="/brand/alice-logo-dark.png?v=2" data-logo-dark="/brand/alice-logo-dark.png?v=2" data-logo-light="/brand/alice-logo.png?v=2" alt="Alice" height="42"></a>
+    <div class="fbrand"><a href="/" aria-label="Alice home"><img src="./brand/alice-logo-dark.png?v=2" data-logo-dark="./brand/alice-logo-dark.png?v=2" data-logo-light="./brand/alice-logo.png?v=2" alt="Alice" height="42"></a>
       <p>AI clipping for Twitch, Kick and YouTube streams. Captioned vertical clips while the stream is still live. Free and open source.</p>
       <a class="fcta" href="/app">Open Alice</a></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/#live">Live clipping</a></li><li><a href="/#open">Open source</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Get started</h4><ul><li><a href="/app">Open the app</a></li><li><a href="/#how">How it works</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="/terms">Terms of Service</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/acceptable-use">Acceptable Use</a></li></ul></div>
   </div>
-  <div class="fbottom"><span>© <span class="fy"></span> Alice</span><span>Free and open source.</span></div>
+  <div class="fbottom"><span>Â© <span class="fy"></span> Alice</span><span>Free and open source.</span></div>
 </div></footer>
 <script>document.querySelectorAll(".fy").forEach(e => e.textContent = new Date().getFullYear());</script>
 
@@ -502,3 +502,4 @@ $$(".linkform").forEach(f => f.addEventListener("submit", e => {
 </script>
 </body>
 </html>
+
