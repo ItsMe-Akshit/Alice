@@ -2968,7 +2968,9 @@ function applyShowcaseSettings(s) {
   }
   const pick = (seg, val) => {
     const b = $(`.tile-o[data-seg="${seg}"][data-v="${esc(val)}"]`);
-    if (b && !b.disabled) b.click();
+    if (b) { if (!b.disabled) b.click(); return; }
+    const input = $("#" + seg);              // the static showcase page has no choice buttons to click
+    if (input) input.value = val;
   };
   pick("o_style", s.settings.style);
   pick("o_layout", s.settings.layout);
