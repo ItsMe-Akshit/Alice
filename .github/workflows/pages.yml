@@ -16,6 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Put the JavaScript where the pages ask for it
+        run: |
+          mkdir -p web/assets
+          cp web/alice.js web/gradient-ascii.js web/swirl-blend.js web/assets/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./web
