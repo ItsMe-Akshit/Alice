@@ -11,14 +11,16 @@
 <script>
 /* Theme: light or dark, remembered between visits. The toggle sits in the sidebar. */
 (function(){
-  var root = document.documentElement, KEY = "alice_theme";
+  var root = document.documentElement, KEY = "alice_theme", base = document.baseURI;
   function apply(t, save){
     t = t === "light" ? "light" : "dark";
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch(e){} }
     document.querySelectorAll("img[data-logo-dark]").forEach(function(img){
       var src = img.getAttribute(t === "light" ? "data-logo-light" : "data-logo-dark");
-      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+      if (!src) return;
+      var href = new URL(src, base).href;   // the address bar may already say /app, so use where the page loaded from
+      if (img.src !== href) img.setAttribute("src", href);
     });
     document.querySelectorAll("[data-act=theme]").forEach(function(b){
       b.setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
