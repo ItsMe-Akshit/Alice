@@ -1,14 +1,15 @@
 # Alice
 
-Alice turns long videos — talks, streams, interviews — into short clips ready to post. It
-watches the words, the loudness and the chat, picks the moments that are worth keeping, cuts
-them to vertical, writes the captions, hook and title, and posts them to your
-[YouTube](https://youtube.com), [Instagram](https://instagram.com) or
-[TikTok](https://tiktok.com).
+[Live →](https://itsme-akshit.github.io/Alice/)
 
-You run it on your own computer or your own server. There is no account and no sign-in: the
-site opens straight into the dashboard, because on a personal setup the person using it *is*
-the owner.
+Alice finds the moments in long videos that actually deserve to be posted — then makes them
+postable. It reads the words, the loudness and the live chat, picks the clips worth keeping,
+cuts them vertical, writes the captions, hook and title, and posts them straight to your
+YouTube, Instagram or TikTok.
+
+You run it on your own machine or your own server. There is no account, no sign-in, and no
+middleman between you and the AI you pick: the site opens straight into the dashboard,
+because on your own setup the person using it *is* the owner.
 
 ## What it does
 
