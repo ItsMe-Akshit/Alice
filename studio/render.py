@@ -11,6 +11,9 @@ from .media import NO_WINDOW, run
 W, H = config.OUT_W, config.OUT_H
 
 # ASS colours are &HBBGGRR. `size` is the ASS font size (line height); _Font turns it into real pixels.
+# The colours below are written the usual #RRGGBB way and turned around when the file is written.
+# Optional keys: `border` 3 draws a solid box behind each word, `edge` is the outline or box colour,
+# `shadow` and `back` add a drop shadow, and `glow` softens the edge into a neon halo.
 STYLES = {
     "bounce": {"label": "Bounce", "font": "Poppins ExtraBold", "size": 132, "base": "FFFFFF", "active": "00F0FF",
                "strong": "FFFFFF", "outline": 7, "pop": 112, "upper": True, "per": 3},
@@ -30,6 +33,24 @@ STYLES = {
               "strong": "FFFFFF", "outline": 4, "pop": 104, "upper": False, "per": 4},
     "block": {"label": "Block party", "font": "Luckiest Guy", "size": 122, "base": "FFFFFF", "active": "2BFF88",
               "strong": "FFFFFF", "outline": 8, "pop": 120, "upper": True, "per": 2},
+    "impact": {"label": "Impact meme", "font": "Archivo Black", "size": 140, "base": "FFFFFF", "active": "FFD400",
+               "strong": "FFFFFF", "outline": 9, "pop": 112, "upper": True, "per": 3},
+    "beast": {"label": "MrBeast bold", "font": "Bungee", "size": 126, "base": "FFFFFF", "active": "FFD400",
+              "strong": "FFFFFF", "outline": 8, "pop": 114, "upper": True, "per": 2},
+    "hormozi": {"label": "Hormozi punch", "font": "Anton", "size": 158, "base": "FFFFFF", "active": "FFD400",
+                "strong": "FFFFFF", "outline": 9, "pop": 120, "upper": True, "per": 1},
+    "chip": {"label": "Boxed chips", "font": "Poppins ExtraBold", "size": 104, "base": "0B0B10", "active": "E11D48",
+             "strong": "0B0B10", "outline": 10, "border": 3, "edge": "FFFFFF", "pop": 106, "upper": True, "per": 2},
+    "neon": {"label": "Neon glow", "font": "Poppins ExtraBold", "size": 126, "base": "F7FFFF", "active": "00F0FF",
+             "strong": "FFFFFF", "outline": 3, "edge": "00F0FF", "glow": 5, "pop": 108, "upper": True, "per": 2},
+    "shadow": {"label": "Soft shadow", "font": "Archivo Black", "size": 120, "base": "FFFFFF", "active": "FFD400",
+               "strong": "FFFFFF", "outline": 0, "shadow": 6, "back": "80000000", "pop": 108, "upper": True, "per": 3},
+    "retro": {"label": "Retro", "font": "Bungee", "size": 124, "base": "FFF4D6", "active": "FF7A00",
+              "strong": "FFF4D6", "outline": 7, "pop": 110, "upper": True, "per": 2},
+    "pastel": {"label": "Pastel", "font": "Poppins ExtraBold", "size": 106, "base": "FFFFFF", "active": "F9A8D4",
+               "strong": "A7F3D0", "outline": 6, "pop": 108, "upper": False, "per": 3},
+    "mono": {"label": "Mono tags", "font": "Rubik Mono One", "size": 100, "base": "FFFFFF", "active": "38BDF8",
+             "strong": "FFFFFF", "outline": 6, "pop": 106, "upper": True, "per": 2},
 }
 HOOK = {"font": "Poppins ExtraBold", "size": 96, "ink": "14100E", "box": "FFFFFF", "pad_x": 36, "pad_y": 22, "radius": 26,
         "max_w": 900}
@@ -114,6 +135,16 @@ def _key(word):
     return re.sub(r"[^a-z0-9']", "", word.lower())
 
 
+def _colour(value, fallback="000000"):
+    """A colour written the usual #RRGGBB way, turned into the &HAABBGGRR the caption file expects.
+    Eight digits are read as AARRGGBB, so a partly see-through shadow stays see-through."""
+    h = re.sub(r"[^0-9A-Fa-f]", "", str(value or ""))
+    alpha, rgb = (h[:2], h[2:]) if len(h) == 8 else ("00", h)
+    if len(rgb) != 6:
+        rgb, alpha = fallback, "00"
+    return f"{alpha}{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}".upper()
+
+
 def _groups(words, per):
     out, cur = [], []
     for w in words:
@@ -180,6 +211,14 @@ def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y, fon
         st["font"] = font
     if re.fullmatch(r"[0-9A-Fa-f]{6}", color or ""):   # a brand accent wins over the style's highlight colour
         st["active"] = st["strong"] = color.upper()
+    base = _colour(st.get("base", "FFFFFF"), "FFFFFF")
+    active = _colour(st.get("active", "FFFFFF"), "FFFFFF")
+    strong_ink = _colour(st.get("strong", "FFFFFF"), "FFFFFF")
+    edge = _colour(st.get("edge", "00000000"))
+    back = _colour(st.get("back", "00000000"))
+    box = 3 if st.get("border") else 1      # 3 draws a solid box behind each word, 1 an outline and shadow
+    shadow = int(st.get("shadow", 0) or 0)
+    blur = int(st.get("glow", 0) or 0)
     words = [dict(w, s=w["s"] - CAPTION_LEAD, e=w["e"] - CAPTION_LEAD) for w in words]
     strong = {_key(h) for h in highlight if _key(h)}
     head = f"""[Script Info]
@@ -191,7 +230,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{st['font']},{st['size']},&H00{st['base']},&H00{st['base']},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{st['outline']},0,5,0,0,0,1
+Style: Cap,{st['font']},{st['size']},&H{base},&H{base},&H{edge},&H{back},0,0,0,0,100,100,0,0,{box},{st['outline']},{shadow},5,0,0,0,1
 Style: Hook,{HOOK['font']},{HOOK['size']},&H00{HOOK['ink']},&H00{HOOK['ink']},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
@@ -234,18 +273,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for i, (w, t) in enumerate(zip(g, texts)):
             wd = f.width(t, size)
             p = max(104, min(st["pop"], 100 + int(2200 / max(wd, 1))))   # long words grow less, so they never touch their neighbours
-            pos = f"\\an5\\pos({x + wd / 2:.0f},{cy:.0f})\\fs{size}"
+            pos = f"\\an5\\pos({x + wd / 2:.0f},{cy:.0f})\\fs{size}" + (f"\\blur{blur}" if blur else "")
             x += wd + gap
             a = max(g_start, w["s"] - start)
             b = (g[i + 1]["s"] - start) if i + 1 < len(g) else g_end
-            base = st["strong"] if _key(w["w"]) in strong else st["base"]
+            ink = strong_ink if _key(w["w"]) in strong else base
             if a - g_start >= 0.02:                                                   # waiting to be said
-                ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
+                ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{ink}&}}{t}")
             if b - a >= 0.02:                                                         # being said: colour and a quick pop, in front
-                ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{st['active']}&\\fscx94\\fscy94"
+                ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{active}&\\fscx94\\fscy94"
                           f"\\t(0,90,\\fscx{p}\\fscy{p})\\t(90,200,\\fscx{p - 5}\\fscy{p - 5})}}{t}")
             if g_end - b >= 0.02:                                                     # said
-                ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{base}&\\fscx{p - 5}\\fscy{p - 5}"
+                ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{ink}&\\fscx{p - 5}\\fscy{p - 5}"
                           f"\\t(0,90,\\fscx100\\fscy100)}}{t}")
     return head + "\n".join(ev) + "\n"
 

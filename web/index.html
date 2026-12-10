@@ -11,7 +11,18 @@
 <script>
 /* Theme: light or dark, remembered between visits. The toggle sits in the sidebar. */
 (function(){
-  var root = document.documentElement, KEY = "alice_theme", base = document.baseURI;
+  var root = document.documentElement, KEY = "alice_theme";
+  // The address bar may already say /app or /app/captions even though the page itself came from the site root.
+  // A <base> keeps every relative picture and script pointing at that root on a refresh of a deep link.
+  var app = location.pathname.match(/^(.*?)\/app(?:\/.*)?$/);
+  var base = app ? location.origin + app[1] + "/" : document.baseURI;
+  if (base !== document.baseURI){
+    var b = document.createElement("base");
+    b.href = base;
+    document.head.insertBefore(b, document.head.firstChild);
+    var ico = document.querySelector('link[rel="icon"]');
+    if (ico) ico.href = new URL(ico.getAttribute("href"), base).href;
+  }
   function apply(t, save){
     t = t === "light" ? "light" : "dark";
     root.dataset.theme = t;
@@ -1613,6 +1624,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
     nav("templates", navIc("grid", "templates"), "Templates") +
     nav("captions", navIc("type", "captions"), "Caption studio") +
     nav("brand", navIc("palette", "brand"), "Brand kit") +
+    nav("apps", navIc("plug", "apps"), "Connected apps") +
     `<a class="nav-item" href="/editor" title="Open the Alice editor: trim, style and export a vertical clip">${ic("scissors")}<span class="label">Editor</span></a>` +
     `<h4><span>Creators</span></h4>` +
     S.creators.map(c => nav("c:" + c.id, cav(c), c.name,
@@ -1670,7 +1682,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   put($("#title"), `<span>${esc(title)}</span>`); put($("#subtitle"), subHtml ?? esc(sub)); put($("#actions"), act);
 }
 
-const ROUTES = {overview: "", library: "videos", templates: "templates", captions: "captions", brand: "brand-kit", settings: "settings", usage: "usage"};
+const ROUTES = {overview: "", library: "videos", templates: "templates", captions: "captions", brand: "brand-kit", apps: "connected-apps", settings: "settings", usage: "usage"};
 function pathFor(v, tab) {
   if (v.startsWith("c:")) return `/app/creators/${encodeURIComponent(v.slice(2))}${tab && tab !== "clips" ? "/" + tab : ""}`;
   if (v === "settings") return "/app/settings" + (tab ? "/" + tab : "");
@@ -1679,6 +1691,7 @@ function pathFor(v, tab) {
 function fromPath(path) {
   const m = path.match(/^\/app\/creators\/([^/]+)(?:\/(setup|activity|clips))?\/?$/);
   if (m) return ["c:" + decodeURIComponent(m[1]), m[2] || "clips"];
+  if (path.replace(/\/$/, "") === "/app/connected-apps") return ["apps", null];
   const st = path.match(/^\/app\/settings(?:\/(ai|apps|storage))?\/?$/);
   if (st) return ["settings", st[1] || null];
   const k = Object.keys(ROUTES).find(x => ROUTES[x] && path.replace(/\/$/, "") === "/app/" + ROUTES[x]);
@@ -1693,6 +1706,7 @@ function go(v, tab, fromHistory) {
   if (v.startsWith("c:") && !S.creators.some(c => "c:" + c.id === v)) v = "overview";
   S.view = v; if (tab) S.ctab = tab; else if (!v.startsWith("c:")) S.ctab = "clips";
   if (v === "settings") S.stab = setTabs().some(x => x[0] === tab) ? tab : setTabs()[0][0];
+  if (v === "apps") S.stab = "apps";
   if (!fromHistory) remember(v, v.startsWith("c:") ? S.ctab : v === "settings" ? S.stab : null);
   localStorage.setItem("view", v);
   $("#app").classList.remove("open");
@@ -1705,6 +1719,7 @@ function go(v, tab, fromHistory) {
   else if (v === "templates") view.innerHTML = `<div id="tmpl"></div>`;
   else if (v === "captions") view.innerHTML = `<div id="capstudio"></div>`;
   else if (v === "brand") view.innerHTML = `<div id="brandkit"></div>`;
+  else if (v === "apps") view.innerHTML = `<div id="sform"></div>`;
   else if (v === "settings") view.innerHTML = `<div id="sform"></div>`;
   else if (v === "usage") { view.innerHTML = `<div id="usage"></div>`; loadUsage(); }
   else view.innerHTML = `<div id="stream"></div><div id="cbody"></div>`;   // the live player stays put across tabs: no restart, no rebuffer
@@ -1713,7 +1728,7 @@ function go(v, tab, fromHistory) {
   if (v === "captions") drawCaptions();
   if (v === "brand") drawBrandKit();
   if (v === "overview" && window.SwirlBlend) { try { window._gaStop = SwirlBlend($("#appSwirl"), { speed: 0.42, interactive: true }); } catch {} }
-  if (v === "settings") drawSettings();
+  if (v === "settings" || v === "apps") drawSettings();
   if (v.startsWith("c:")) setTab(S.ctab);
   const show = $("#showcaseSlot");
   if (show) { show.hidden = v !== "overview"; if (v === "overview") drawShowcase(); }
@@ -1774,18 +1789,28 @@ const FONT_CSS = {
   "Titan One":"'Titan One'", "Rubik Mono One":"'Rubik Mono One'"
 };
 const CAP_LOOK = {
-  bounce:{font:"'Archivo Black'", hl:"#00F0FF", up:true}, hype:{font:"'Anton'", hl:"#3C3CFF", up:true},
+  bounce:{font:"'Poppins'", hl:"#00F0FF", up:true, w:800}, hype:{font:"'Anton'", hl:"#3C3CFF", up:true},
   clean:{font:"'Poppins'", hl:"#6BD7FF", up:false, w:800}, karaoke:{font:"'Poppins'", hl:"#FFD400", up:true, w:800},
-  tiktok:{font:"'Anton'", hl:"#FE2C55", up:true}, bebas:{font:"'Bebas Neue'", hl:"#818CF8", up:true},
-  bubble:{font:"'Titan One'", hl:"#FFD400", up:true}, serif:{font:"'DM Serif Display'", hl:"#A78BFA", up:false, w:400},
-  block:{font:"'Luckiest Guy'", hl:"#2BFF88", up:true}
+  tiktok:{font:"'Anton'", hl:"#FE2C55", up:true}, bebas:{font:"'Bebas Neue'", hl:"#FF1A1A", up:true},
+  bubble:{font:"'Titan One'", hl:"#FFD400", up:true}, serif:{font:"'DM Serif Display'", hl:"#FF6B6B", up:false, w:400},
+  block:{font:"'Luckiest Guy'", hl:"#2BFF88", up:true},
+  impact:{font:"'Archivo Black'", hl:"#FFD400", up:true}, beast:{font:"'Bungee'", hl:"#FFD400", up:true},
+  hormozi:{font:"'Anton'", hl:"#FFD400", up:true}, chip:{font:"'Poppins'", hl:"#E11D48", up:true, box:"#FFFFFF", ink:"#0B0B10"},
+  neon:{font:"'Poppins'", hl:"#00F0FF", up:true, glow:"#00F0FF"}, shadow:{font:"'Archivo Black'", hl:"#FFD400", up:true, drop:true},
+  retro:{font:"'Bungee'", hl:"#FF7A00", up:true}, pastel:{font:"'Poppins'", hl:"#F9A8D4", up:false},
+  mono:{font:"'Rubik Mono One'", hl:"#38BDF8", up:true}
 };
 function capPrev(k, font, color) {
   const s = CAP_LOOK[k] || {font:"inherit", hl:"#818CF8", up:true};
   const fam = (font && FONT_CSS[font]) || s.font;
   const hl = /^[0-9a-f]{6}$/i.test(color || "") ? "#" + color : s.hl;
   const t = s.up ? ["CLIP", "THIS"] : ["Clip", "this"];
-  return `<span class="cap-prev" style="font-family:${fam},sans-serif;font-weight:${s.w || 800}">${t[0]}&nbsp;<b style="color:${hl}">${t[1]}</b></span>`;
+  const look = [
+    s.box ? `display:inline-flex;align-self:center;width:auto;height:auto;background:${s.box};color:${s.ink || "#0B0B10"};padding:10px 16px;border-radius:10px;-webkit-text-stroke:0` : "",
+    s.glow ? `text-shadow:0 0 9px ${s.glow},0 0 20px ${s.glow}` : "",
+    s.drop ? "text-shadow:2px 3px 0 rgba(0,0,0,.5)" : ""
+  ].filter(Boolean).join(";");
+  return `<span class="cap-prev" style="font-family:${fam},sans-serif;font-weight:${s.w || 800};${look}">${t[0]}&nbsp;<b style="color:${hl}">${t[1]}</b></span>`;
 }
 /* ============================================================ looks: templates, captions, brand kit */
 const localLook = () => { try { return JSON.parse(localStorage.getItem("alice_look") || "{}") || {}; } catch { return {}; } };
@@ -2651,7 +2676,8 @@ async function drawSettings() {
             : admin ? `<button class="btn sm primary" data-act="appsetup" data-p="${pf}">${ic("cog")}Set up</button>` : `<span class="pill">Not set up on this server</span>`)
           + (ok[pf] && admin ? `<button class="btn sm ghost" data-act="appsetup" data-p="${pf}" title="Change this server's ${name} app">${ic("cog")}</button>` : "");
         const panel = open && st ? `<div class="appsetup">
-            <p class="sub">To let people connect ${name}, register this server once with <a href="${g[0]}" target="_blank" rel="noopener">${g[1]}</a>. It takes about five minutes.</p>
+            <p class="sub">Do this once. After that, anyone just presses <b>Connect</b> and signs in on ${name}'s own page — no more technical steps.</p>
+            <p class="sub">Register this server with <a href="${g[0]}" target="_blank" rel="noopener">${g[1]}</a>. It takes about five minutes.</p>
             <ol>${g[2].map(x => `<li>${x}</li>`).join("")}</ol>
             <div class="copyrow"><code>${esc(st.redirect)}</code><button class="btn sm" data-act="copytext" data-t="${esc(st.redirect)}">${ic("copy")}Copy</button></div>
             ${!st.https && pf !== "youtube" ? `<p class="warnline">${name} only accepts https addresses. Put Alice on a domain with https (or a tunnel) and set PEAKCUT_PUBLIC_URL to it first.</p>` : ""}
